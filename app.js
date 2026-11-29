@@ -1366,9 +1366,12 @@ function drawChart(){
     ${total ? marker(pk, "#5cf09a", sel === undefined || sel === pk ? "Most loved" : "", false) : `<text x="${P_.l + iw / 2}" y="${P_.t + ih / 2}" text-anchor="middle" fill="#5a7064" font-size="13" font-family="Inter,sans-serif">No favourite picks yet</text>`}
     ${fav !== null && (fav !== pk || !total) ? marker(fav, "#f2d272", fav === sel ? "" : "Your pick", true) : ""}
     ${sel !== undefined && (sel !== pk || !total) && sel !== fav ? marker(sel, "#e3eee7", "Selected", true) : ""}
+    <g id="playHead" style="display:none;pointer-events:none"><line id="playL" y1="${P_.t}" y2="${y(0)}" stroke="#e3eee7" stroke-width="1" stroke-opacity=".85"/><circle id="playC" cy="${y(0)}" r="2.5" fill="#e3eee7"/></g>
     <g id="hov" style="display:none"><line id="hovL" y1="${P_.t}" y2="${y(0)}" stroke="#8aa395" stroke-width="1"/><circle id="hovC" r="4" fill="#34d17a"/></g>
     <rect id="hit" x="${P_.l}" y="${P_.t}" width="${iw}" height="${ih}" fill="transparent" style="cursor:crosshair"/>
   </svg><div class="tip" hidden></div>`;
+  songCtx.chartGeo = {songId:s.id, x};
+  chartPlayhead();
   const svg = $("svg", el), hit = $("#hit", el), hov = $("#hov", el), tip = $(".tip", el);
   const idxAt = ev => { const r = svg.getBoundingClientRect(); const t = (ev.clientX - r.left - P_.l) / iw * L; return Math.max(0, Math.min(n - 1, Math.floor(t / CONFIG.BUCKET))); };
   hit.addEventListener("pointermove", ev => { const i = idxAt(ev), X = cx(i), Y = y(H[i]);
@@ -1377,6 +1380,21 @@ function drawChart(){
   hit.addEventListener("pointerleave", () => { hov.style.display = "none"; tip.hidden = true; });
   hit.addEventListener("click", ev => { state.chartSel[s.id] = idxAt(ev); drawChart(); renderChartActions(); });
 }
+/* thin line on the favourite-part graph showing where the song is playing */
+function chartPlayhead(){
+  const g = songCtx.chartGeo, head = $("#playHead");
+  if (!g || !head) return;
+  const t = P.audio.currentTime || 0;
+  const show = !!(P.cur && P.cur.id === g.songId && songCtx.song && songCtx.song.id === g.songId && (t > 0 || !P.audio.paused));
+  head.style.display = show ? "" : "none";
+  if (!show) return;
+  const X = g.x(Math.min(songCtx.len, t)).toFixed(1);
+  $("#playL").setAttribute("x1", X); $("#playL").setAttribute("x2", X); $("#playC").setAttribute("cx", X);
+}
+let playHeadRaf = 0;
+const playHeadLoop = () => { chartPlayhead(); playHeadRaf = P.audio.paused ? 0 : requestAnimationFrame(playHeadLoop); };
+P.audio.addEventListener("play", () => { if (!playHeadRaf) playHeadRaf = requestAnimationFrame(playHeadLoop); });
+["pause","seeked","emptied","loadedmetadata","ended"].forEach(e => P.audio.addEventListener(e, chartPlayhead));
 function renderChartActions(){
   const box = $("#chartActions"), s = songCtx.song; if (!box || !s) return;
   const H = heat(), total = H.reduce((a, b) => a + b, 0), pk = argmax(H), sel = state.chartSel[s.id];
