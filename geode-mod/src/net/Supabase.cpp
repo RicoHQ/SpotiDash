@@ -84,7 +84,7 @@ static web::WebRequest request(bool auth) {
     } else {
         req.header("Authorization", std::string("Bearer ") + SUPABASE_KEY);
     }
-    req.timeout(std::chrono::seconds(60));
+    req.timeout(asp::Duration::fromSecs(60));
     return req;
 }
 
@@ -201,7 +201,7 @@ arc::Future<Result<std::string>> uploadAudio(std::string objectPath, ByteVector 
     req.header("x-upsert", "false");
     req.header("cache-control", "3600");
     req.body(std::move(data));
-    req.timeout(std::chrono::seconds(300));
+    req.timeout(asp::Duration::fromSecs(300));
     auto res = co_await req.post(fmt::format("{}/storage/v1/object/{}/{}", SUPABASE_URL, AUDIO_BUCKET, objectPath));
     if (!res.ok()) {
         auto msg = errorText(res);
@@ -240,12 +240,12 @@ arc::Future<Result<>> downloadAudio(std::string objectPath, std::filesystem::pat
     if (signedUrl.rfind("http", 0) != 0) signedUrl = fmt::format("{}/storage/v1{}", SUPABASE_URL, signedUrl);
 
     web::WebRequest get;
-    get.timeout(std::chrono::seconds(180));
+    get.timeout(asp::Duration::fromSecs(180));
     auto file = co_await get.get(signedUrl);
     if (!file.ok()) co_return Err(errorText(file));
     std::error_code ec;
     std::filesystem::create_directories(dest.parent_path(), ec);
-    auto saved = file.into(dest);
+    auto saved = file.into(aspPath(dest));
     if (!saved) co_return Err("Couldn't save the audio: " + saved.unwrapErr());
     co_return Ok();
 }

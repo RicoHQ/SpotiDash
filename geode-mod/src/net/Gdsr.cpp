@@ -269,7 +269,7 @@ static std::string cacheName(std::string const& objectPath) {
 
 arc::Future<Result<std::filesystem::path>> fetchAudio(std::string objectPath) {
     if (objectPath.empty()) co_return Err("This song has no audio uploaded.");
-    auto dir = Mod::get()->getSaveDir() / "audio-cache";
+    auto dir = stdPath(Mod::get()->getSaveDir()) / "audio-cache";
     auto dest = dir / cacheName(objectPath);
     std::error_code ec;
     if (std::filesystem::exists(dest, ec) && std::filesystem::file_size(dest, ec) > 0) {

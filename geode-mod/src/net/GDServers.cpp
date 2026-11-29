@@ -59,7 +59,7 @@ static web::WebRequest boomlings(std::string body) {
     req.header("Content-Type", "application/x-www-form-urlencoded");
     req.header("Accept", "*/*");
     req.bodyString(std::move(body));
-    req.timeout(std::chrono::seconds(30));
+    req.timeout(asp::Duration::fromSecs(30));
     return req;
 }
 
@@ -242,7 +242,7 @@ arc::Future<Result<std::vector<long long>>> fetchArtistSongs(std::string artist,
         web::WebRequest req;
         // with this header Newgrounds answers with JSON instead of a full page
         req.header("X-Requested-With", "XMLHttpRequest");
-        req.timeout(std::chrono::seconds(30));
+        req.timeout(asp::Duration::fromSecs(30));
         auto res = co_await req.get(fmt::format("https://{}.newgrounds.com/audio/page/{}", user, page));
         if (res.code() == 404) {
             if (page == 1) co_return Err(fmt::format("No Newgrounds artist called {}.", artist));
@@ -304,7 +304,7 @@ arc::Future<Result<GDSong>> fetchSongInfo(long long id) {
     // not in the game's database: ask Newgrounds' audio player for the file
     web::WebRequest req;
     req.header("X-Requested-With", "XMLHttpRequest");
-    req.timeout(std::chrono::seconds(30));
+    req.timeout(asp::Duration::fromSecs(30));
     auto res = co_await req.get(fmt::format("https://www.newgrounds.com/audio/load/{}/3", id));
     if (!res.ok()) co_return Err(fmt::format("Song {}: not on the GD servers or Newgrounds (error {})", id, res.code()));
     auto json = res.json();
