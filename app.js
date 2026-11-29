@@ -104,6 +104,27 @@ function download(filename, text, type = "application/json"){
   a.download = filename; document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
+/* saves a song's audio as "Name - Author.mp3" */
+async function downloadSong(s, btn){
+  if (!s || !s.audio_file) return;
+  const ext = (String(s.audio_file).match(/\.(mp3|ogg|wav|m4a|flac|opus)(?:$|\?)/i) || [, "mp3"])[1].toLowerCase();
+  const file = `${s.name}${s.author ? " - " + s.author : ""}`.replace(/[\\/:*?"<>|]+/g, "").replace(/\s+/g, " ").trim().slice(0, 120) || "song";
+  if (btn) btn.disabled = true;
+  try {
+    let url;
+    if (/^https?:\/\//i.test(s.audio_file)) url = s.audio_file;
+    else {
+      const r = await sb.storage.from(CONFIG.AUDIO_BUCKET).createSignedUrl(s.audio_file, 600, {download:`${file}.${ext}`});
+      if (r.error || !r.data) throw new Error(r.error ? r.error.message : "No access to this audio file");
+      url = r.data.signedUrl;
+    }
+    const a = document.createElement("a");
+    a.href = url; a.download = `${file}.${ext}`; a.rel = "noopener";
+    document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 500);
+    toast("Download started");
+  } catch(e){ toast(e.message, true); }
+  finally { if (btn) setTimeout(() => { btn.disabled = false; }, 1200); }
+}
 async function copyText(t, label = "Copied"){
   try { await navigator.clipboard.writeText(t); toast(label); } catch(_){ toast("Couldn't copy. Select and copy manually.", true); }
 }
@@ -201,6 +222,7 @@ const ICON = {
   heart:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 7.9 3.6 4.5 7.1 4.5c2 0 3.6 1.1 4.9 2.8 1.3-1.7 2.9-2.8 4.9-2.8 3.5 0 5.7 3.4 4.4 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>',
   video:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="14" height="13" rx="2.5"/><path d="m16.5 10.5 5-3v9l-5-3z"/></svg>',
   bars:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="11" width="3" height="9" rx="1"/><rect x="8.5" y="6" width="3" height="14" rx="1"/><rect x="14" y="9" width="3" height="11" rx="1"/><rect x="19.5" y="4" width="3" height="16" rx="1"/></svg>',
+  dl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
   ext:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>'
 };
 
@@ -1195,6 +1217,7 @@ function viewSong(s){
         <button class="btn primary" type="button" data-play="${s.id}" ${s.audio_file ? "" : "disabled"}>${ICON.play} ${s.audio_file ? "Play" : "No audio yet"}</button>
         <button class="btn" type="button" id="songQueue" ${s.audio_file ? "" : "disabled"}>${ICON.list} Play next</button>
         <button class="btn" type="button" id="songAdd">${ICON.plus} Add to playlist</button>
+        ${s.audio_file ? `<button class="btn" type="button" id="songDl">${ICON.dl} Download</button>` : ""}
         <button class="btn ghost" type="button" data-copy="${s.id}">${ICON.copy} Copy song ID</button>
         <button class="btn ghost" type="button" data-report="song" data-rid="${s.id}">${ICON.flag} Report</button>
         ${ME.isAdmin ? `<button class="btn ghost" type="button" id="songEdit">${ICON.edit} Edit</button>` : ""}
@@ -1468,6 +1491,8 @@ async function mountSong(s){
     $("#mediaBox").innerHTML = videoBlock(s, r.value); bindPlayButtons($("#mediaBox"), [s.id]); startVis();
   }));
   $("#songQueue").onclick = () => P.enqueue(s.id);
+  const sd = $("#songDl");
+  if (sd) sd.onclick = () => downloadSong(s, sd);
   const se = $("#songEdit");
   if (se) se.onclick = () => openSongEdit(s);
   $("#rateCard").innerHTML = `<h3>Rate</h3><p class="muted small">Loading…</p>`;
