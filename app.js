@@ -1114,7 +1114,7 @@ function viewLevel(lv){
   </dl>
   <section class="section">
     <div class="section-head"><div><h2>Songs for this level</h2><p class="muted small">Everything uploaded to song ID <span class="mono">${esc(lv.song_id ?? "—")}</span>, ranked by score.</p></div>
-      <div class="btns"><button class="btn" id="lvlPlay" type="button">${ICON.play} Play all</button><a class="btn" href="#request-song">${ICON.plus} Request a song</a><button class="btn ghost" type="button" data-report="level" data-rid="${lv.id}">${ICON.flag} Report level</button></div></div>
+      <div class="btns"><button class="btn" id="lvlPlay" type="button">${ICON.play} Play all</button><button class="btn" id="lvlReq" type="button">${ICON.plus} Request a song</button><button class="btn ghost" type="button" data-report="level" data-rid="${lv.id}">${ICON.flag} Report level</button></div></div>
     <div class="toolbar">${chips("lvlChips", typeOptions(list), state.levelType[lv.id] || "all")}
       <div class="toolbar-right"><label class="field"><span class="sr-only">Search songs in this level</span>${ICON.search}<input id="lvlQ" type="search" placeholder="Search songs in ${esc(lv.name)}…" value="${esc(state.levelQ[lv.id] || "")}" autocomplete="off"></label></div></div>
     <div class="table" id="lvlBody"></div>
@@ -1137,6 +1137,7 @@ function mountLevel(lv){
   bindChips($("#lvlChips"), v => { state.levelType[lv.id] = v; renderLevelSongs(lv); });
   $("#lvlQ").addEventListener("input", e => { state.levelQ[lv.id] = e.target.value; renderLevelSongs(lv); });
   $("#lvlPlay").onclick = () => P.playList(levelSongsFiltered(lv).map(s => s.id), 0, lv.name);
+  $("#lvlReq").onclick = () => { state.reqPrefill = {kind:"song", song_id:lv.song_id, level_id:lv.level_id}; location.hash = "request-song"; };
 }
 
 /* =====================================================================
@@ -1841,6 +1842,8 @@ const SONG_FIELDS = [
   {k:"song_b", label:"Song B", type:"songb", showIf:v => v.type === "mashup"},
   {k:"audio_file", label:"Audio file", type:"audio"}
 ];
+/* song requests also say which level the song is for (not a songs column) */
+const REQ_SONG_FIELDS = [...SONG_FIELDS, {k:"level_id", label:"Level ID", type:"int", min:1, hint:"The level this song is for (optional)"}];
 function fieldHtml(f, val, ctx = {}){
   const id = `f_${f.k}`, req = f.req ? ' <span class="req">*</span>' : "", v = val ?? "";
   const wrap = inner => `<label class="f" data-field="${f.k}"><span class="lt">${esc(f.label || f.k)}${req}</span>${inner}${f.hint ? `<span class="hint">${esc(f.hint)}</span>` : ""}</label>`;
@@ -1948,13 +1951,16 @@ function readForm(form, fields){
 }
 function viewRequest(kind){
   if (!ME.user) return requireLogin("request levels and songs");
-  const fields = kind === "song" ? SONG_FIELDS : LEVEL_FIELDS;
-  return `<section class="hero single"><div><h1>Request a ${kind}</h1><p class="lead">Admins review every request. You can follow its status on your account page.</p></div></section>
+  const fields = kind === "song" ? REQ_SONG_FIELDS : LEVEL_FIELDS;
+  const pre = (state.reqPrefill && state.reqPrefill.kind === kind) ? state.reqPrefill : {};
+  state.reqPrefill = null;
+  const lvl = pre.level_id ? DB.levels.find(l => +l.level_id === +pre.level_id) : null;
+  return `<section class="hero single"><div><h1>Request a ${kind}</h1><p class="lead">Admins review every request. You can follow its status on your account page.</p>${lvl ? `<p class="muted small" style="margin:6px 0 0">For <a class="link" href="#level-${lvl.id}">${esc(lvl.name)}</a>: its level ID and song ID are filled in.</p>` : ""}</div></section>
   <div class="auth-wrap" style="max-width:640px;margin-top:0"><div class="card card-pad">
     <div class="tabs" role="tablist"><button type="button" role="tab" aria-selected="${kind === "level"}" data-kind="request">Level</button><button type="button" role="tab" aria-selected="${kind === "song"}" data-kind="request-song">Song</button></div>
     <form class="form" id="reqForm" novalidate>
-      ${kind === "song" ? `<div class="row2">${fieldHtml(fields[0])}${fieldHtml(fields[1], "original")}</div><div class="row2">${fieldHtml(fields[2])}${fieldHtml(fields[3])}</div><div class="row2">${fieldHtml(fields[4])}${fieldHtml(fields[5])}</div><div class="row2">${fieldHtml(fields[6])}${fieldHtml(fields[7])}</div>${fieldHtml(fields[8])}`
-        : `<div class="row2">${fieldHtml(fields[0])}${fieldHtml(fields[1])}</div><div class="row2">${fieldHtml(fields[2])}${fieldHtml(fields[3])}</div><div class="row2">${fieldHtml(fields[4])}${fieldHtml(fields[5])}</div><div class="row2">${fieldHtml(fields[6])}${fieldHtml(fields[7])}</div>`}
+      ${kind === "song" ? `<div class="row2">${fieldHtml(fields[0])}${fieldHtml(fields[1], "original")}</div><div class="row2">${fieldHtml(fields[2], pre.song_id)}${fieldHtml(fields[9], pre.level_id)}</div><div class="row2">${fieldHtml(fields[3])}${fieldHtml(fields[4])}</div>${fieldHtml(fields[5])}<div class="row2">${fieldHtml(fields[6])}${fieldHtml(fields[7])}</div>${fieldHtml(fields[8])}`
+        : `<div class="row2">${fieldHtml(fields[0])}${fieldHtml(fields[1], pre.level_id)}</div><div class="row2">${fieldHtml(fields[2])}${fieldHtml(fields[3])}</div><div class="row2">${fieldHtml(fields[4])}${fieldHtml(fields[5])}</div><div class="row2">${fieldHtml(fields[6])}${fieldHtml(fields[7], pre.song_id)}</div>`}
       <p class="msg" id="reqMsg" hidden></p>
       <button class="btn primary" type="submit">Submit request</button>
     </form></div>
@@ -1966,7 +1972,7 @@ function viewRequest(kind){
 }
 function mountRequest(kind){
   if (!ME.user) return;
-  const fields = kind === "song" ? SONG_FIELDS : LEVEL_FIELDS, form = $("#reqForm"), msg = $("#reqMsg");
+  const fields = kind === "song" ? REQ_SONG_FIELDS : LEVEL_FIELDS, form = $("#reqForm"), msg = $("#reqMsg");
   $$("[data-kind]").forEach(b => b.onclick = () => { location.hash = b.dataset.kind; });
   applyShowIf(form, fields); form.addEventListener("change", () => applyShowIf(form, fields));
   bindAudioUpload(form, fields, `${ME.user.id}/requests`);
@@ -2157,7 +2163,7 @@ async function admOverview(main){
 
 /* ---------- requests review ---------- */
 async function admRequests(main, kind){
-  const table = kind === "song" ? "song_requests" : "level_requests", fields = kind === "song" ? SONG_FIELDS : LEVEL_FIELDS;
+  const table = kind === "song" ? "song_requests" : "level_requests", fields = kind === "song" ? REQ_SONG_FIELDS : LEVEL_FIELDS;
   await admUsers();
   const r = await run(sb.from(table).select("*").eq("status", state.reqStatus).order("created_at", {ascending:state.reqStatus === "pending"}).limit(200));
   const rows = r.data || [];
@@ -2168,6 +2174,7 @@ async function admRequests(main, kind){
     if (f.type === "song") return DB.songById[v] ? `<a class="link" href="#song-${v}">${esc(DB.songById[v].name)}</a>` : `<span class="mono">${esc(v)}</span>`;
     if (f.type === "audio") return `<audio controls preload="none" data-audio="${esc((v))}" style="height:32px;max-width:100%"></audio>`;
     if (f.type === "url") return `<a class="link" href="${esc(v)}" target="_blank" rel="noopener">${esc(v)}</a>`;
+    if (f.k === "level_id" && kind === "song"){ const l = DB.levels.find(x => +x.level_id === +v); return l ? `<a class="link" href="#level-${l.id}">${esc(l.name)}</a> <span class="mono faint">${esc(v)}</span>` : `<span class="mono">${esc(v)}</span>`; }
     if (f.type === "enum" && f.labels) return esc(f.labels[v] || v);
     return esc(v);
   };
