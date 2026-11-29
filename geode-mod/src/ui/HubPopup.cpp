@@ -223,6 +223,9 @@ void HubPopup::showTab(Tab tab) {
 
 CCNode* HubPopup::makeScroll(float height, float contentHeight) {
     m_scroll = ScrollLayer::create(CCSize{ ROW_W, height });
+    // Geode v6 anchors ScrollLayer at its centre; the layout here places it by its bottom-left corner
+    m_scroll->ignoreAnchorPointForPosition(false);
+    m_scroll->setAnchorPoint({ 0.f, 0.f });
     m_scroll->setPosition({ 16.f, CONTENT_BOTTOM });
     // a drag that starts on a row scrolls the list instead of tapping the row
     m_scroll->setStealingTouches(true);
