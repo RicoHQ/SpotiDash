@@ -121,12 +121,12 @@ arc::Future<Result<AfkResult>> afkImport(AfkJob job) {
         ByteVector audio;
         std::string ext = ".mp3";
         if (!job.localPath.empty()) {
-            auto data = file::readBinary(std::filesystem::path(job.localPath));
+            auto data = file::readBinary(aspPath(std::filesystem::path(job.localPath)));
             if (data) { audio = std::move(data).unwrap(); ext = extFromUrl(job.localPath); }
         }
         if (audio.empty() && !l.songUrl.empty()) {
             web::WebRequest get;
-            get.timeout(std::chrono::seconds(120));
+            get.timeout(asp::Duration::fromSecs(120));
             auto res = co_await get.get(l.songUrl);
             if (res.ok()) { audio = std::move(res).data(); ext = extFromUrl(l.songUrl); }
         }

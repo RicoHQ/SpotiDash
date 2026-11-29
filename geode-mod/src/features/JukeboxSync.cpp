@@ -43,8 +43,8 @@ std::vector<JukeboxSong> jukeboxSongs(int songID) {
     auto jukebox = Loader::get()->getLoadedMod("fleym.nongd");
     if (!jukebox || songID <= 0) return out;
 
-    auto saveDir = jukebox->getSaveDir();
-    auto text = file::readString(saveDir / "manifest" / fmt::format("{}.json", songID));
+    auto saveDir = stdPath(jukebox->getSaveDir());
+    auto text = file::readString(aspPath(saveDir / "manifest" / fmt::format("{}.json", songID)));
     if (!text) return out;
     auto parsed = matjson::parse(text.unwrap());
     if (!parsed) return out;
@@ -79,7 +79,7 @@ std::vector<JukeboxSong> jukeboxSongs(int songID) {
     if (std::filesystem::is_directory(indexDir, ec)) {
         for (auto const& entry : std::filesystem::directory_iterator(indexDir, ec)) {
             if (!entry.is_regular_file(ec) || entry.path().extension() != ".json") continue;
-            auto idx = file::readString(entry.path());
+            auto idx = file::readString(aspPath(entry.path()));
             if (!idx) continue;
             auto json = matjson::parse(idx.unwrap());
             if (!json) continue;
@@ -159,12 +159,12 @@ static arc::Future<Result<SyncResult>> runSync(int songID, std::vector<JukeboxSo
         ByteVector audio;
         std::string ext = ".mp3";
         if (!s.path.empty()) {
-            auto data = file::readBinary(toPath(s.path));
+            auto data = file::readBinary(aspPath(toPath(s.path)));
             if (data) { audio = std::move(data).unwrap(); ext = extOf(s.path); }
         }
         if (audio.empty() && !s.url.empty()) {
             web::WebRequest get;
-            get.timeout(std::chrono::seconds(120));
+            get.timeout(asp::Duration::fromSecs(120));
             auto res = co_await get.get(s.url);
             if (res.ok()) { audio = std::move(res).data(); ext = extOf(s.url); }
         }
