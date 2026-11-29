@@ -1,3 +1,6 @@
+# v2.0.1
+- Fixed the song and request lists sitting off to the bottom left of the GDSR menu on Geode v6.
+
 # v2.0.0
 - Updated for Geometry Dash 2.2091 and Geode v6. This version needs Geode v6 and won't load on GD 2.2081.
 - Text boxes for song names and authors now accept accented letters and other scripts, and number boxes bring up the number keyboard on phones.
