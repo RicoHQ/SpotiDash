@@ -55,6 +55,7 @@ bool AfkPopup::init(std::function<void()> onChanged) {
     m_mainLayer->addChild(pageLbl);
     m_pageInput = TextInput::create(58.f, "1", "chatFont.fnt");
     m_pageInput->setCommonFilter(CommonFilter::Uint);
+    m_pageInput->setNumericMode(true);
     m_pageInput->setMaxCharCount(6);
     m_pageInput->setScale(.8f);
     m_pageInput->setPosition({ W - 20.f - 22.f - 4.f - 23.f, H - 64.f });

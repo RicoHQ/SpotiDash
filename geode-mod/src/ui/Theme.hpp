@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../Compat.hpp"
 #include <Geode/Geode.hpp>
 #include <Geode/ui/NineSlice.hpp>
 

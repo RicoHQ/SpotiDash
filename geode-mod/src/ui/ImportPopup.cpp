@@ -55,6 +55,7 @@ bool ImportPopup::init(std::string query) {
     }
 
     m_query = TextInput::create(250.f, "Search...", "chatFont.fnt");
+    m_query->setCommonFilter(CommonFilter::Text);
     m_query->setPosition({ 20.f + 125.f, H - 74.f });
     m_query->setString(query);
     m_mainLayer->addChild(m_query);
@@ -65,6 +66,7 @@ bool ImportPopup::init(std::string query) {
     m_mainLayer->addChild(m_limitLabel);
     m_limit = TextInput::create(48.f, "2", "chatFont.fnt");
     m_limit->setCommonFilter(CommonFilter::Uint);
+    m_limit->setNumericMode(true);
     m_limit->setMaxCharCount(4);
     m_limit->setPosition({ W - 20.f - 24.f, H - 74.f });
     m_mainLayer->addChild(m_limit);

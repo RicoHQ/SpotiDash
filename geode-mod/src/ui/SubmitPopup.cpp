@@ -200,21 +200,21 @@ void SubmitPopup::buildSongFields() {
 
     float iy = 72.f;
     m_nameInput = TextInput::create(186.f, "Song name", "chatFont.fnt");
-    m_nameInput->setCommonFilter(CommonFilter::Any);
+    m_nameInput->setCommonFilter(CommonFilter::Text);
     m_nameInput->setMaxCharCount(120);
     m_nameInput->setPosition({ 14.f + 93.f, iy });
     m_nameInput->setString(m_audio.name);
     m_mainLayer->addChild(m_nameInput);
 
     m_authorInput = TextInput::create(186.f, "Author (who made it)", "chatFont.fnt");
-    m_authorInput->setCommonFilter(CommonFilter::Any);
+    m_authorInput->setCommonFilter(CommonFilter::Text);
     m_authorInput->setMaxCharCount(120);
     m_authorInput->setPosition({ W - 14.f - 93.f, iy });
     m_authorInput->setString(m_audio.artist);
     m_mainLayer->addChild(m_authorInput);
 
     m_songBInput = TextInput::create(186.f, "Song B (second song)", "chatFont.fnt");
-    m_songBInput->setCommonFilter(CommonFilter::Any);
+    m_songBInput->setCommonFilter(CommonFilter::Text);
     m_songBInput->setMaxCharCount(120);
     m_songBInput->setPosition({ W - 14.f - 93.f, iy });
     m_songBInput->setVisible(false);

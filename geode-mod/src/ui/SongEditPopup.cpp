@@ -50,11 +50,14 @@ bool SongEditPopup::init(std::string songId, std::function<void()> onSaved) {
 
     float full = W - 40.f, half = (full - 10.f) / 2;
     m_name = field("NAME", H - 58.f, 20.f, full, s->name, "Song name");
+    m_name->setCommonFilter(CommonFilter::Text);
     m_name->setMaxCharCount(120);
     m_author = field("AUTHOR", H - 94.f, 20.f, full, s->author, "Artist (optional)");
+    m_author->setCommonFilter(CommonFilter::Text);
     m_author->setMaxCharCount(120);
     m_gdId = field("SONG ID", H - 130.f, 20.f, half, s->songID ? std::to_string(s->songID) : "", "Newgrounds ID");
     m_gdId->setCommonFilter(CommonFilter::Uint);
+    m_gdId->setNumericMode(true);
     m_gdId->setMaxCharCount(10);
     m_length = field("LENGTH", H - 130.f, 30.f + half, half, s->length, "m:ss");
     m_length->setFilter("0123456789:");
