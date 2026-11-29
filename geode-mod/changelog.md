@@ -1,3 +1,7 @@
+# v2.0.0
+- Updated for Geometry Dash 2.2091 and Geode v6. This version needs Geode v6 and won't load on GD 2.2081.
+- Text boxes for song names and authors now accept accented letters and other scripts, and number boxes bring up the number keyboard on phones.
+
 # v1.6.0
 - Admins: Edit button on every song's menu. Change the name, author, song ID, length and type without leaving the game.
 
