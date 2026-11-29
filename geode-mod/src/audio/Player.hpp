@@ -1,5 +1,7 @@
 #pragma once
 
+#include "../Compat.hpp"
+
 #include <Geode/Geode.hpp>
 #include <filesystem>
 #include <functional>

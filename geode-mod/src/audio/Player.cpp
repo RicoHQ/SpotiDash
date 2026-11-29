@@ -56,7 +56,7 @@ static FMOD_RESULT openSound(FMOD::System* system, std::filesystem::path const& 
     if (auto r2 = system->createSound(file.string().c_str(), mode, nullptr, out); r2 == FMOD_OK && *out) return r2;
 #endif
     log::warn("GDSR player: opening {} from disk failed ({}), trying memory", file.filename().string(), fmodErr(r));
-    auto data = file::readBinary(file);
+    auto data = file::readBinary(aspPath(file));
     if (!data || data.unwrap().empty()) return r;
     keep = std::move(data).unwrap();
     FMOD_CREATESOUNDEXINFO ex{};

@@ -46,12 +46,12 @@ static std::optional<AudioInfo> jukeboxAudio(int manifestID, int songID) {
     auto jukebox = Loader::get()->getLoadedMod("fleym.nongd");
     if (!jukebox) return std::nullopt;
 
-    auto saveDir = jukebox->getSaveDir();
+    auto saveDir = stdPath(jukebox->getSaveDir());
     auto manifestPath = saveDir / "manifest" / fmt::format("{}.json", manifestID);
     std::error_code ec;
     if (!std::filesystem::exists(manifestPath, ec)) return std::nullopt;
 
-    auto text = file::readString(manifestPath);
+    auto text = file::readString(aspPath(manifestPath));
     if (!text) return std::nullopt;
     auto parsed = matjson::parse(text.unwrap());
     if (!parsed) return std::nullopt;
@@ -141,8 +141,8 @@ AudioInfo findLevelAudio(GJGameLevel* level) {
 Result<ByteVector> readAudio(AudioInfo const& info) {
     if (!info.readable) return Err(info.problem.empty() ? std::string("No audio file.") : info.problem);
     if (fileExists(info.path)) {
-        auto data = file::readBinary(toPath(info.path));
-        if (!data) return Err(fmt::format("Couldn't read {}: {}", info.fileName, data.unwrapErr()));
+        auto data = file::readBinary(aspPath(toPath(info.path)));
+        if (!data) return Err(fmt::format("Couldn't read {}: {}", info.fileName, data.unwrapErr().toString()));
         return Ok(data.unwrap());
     }
     // APK assets on Android (official tracks)
