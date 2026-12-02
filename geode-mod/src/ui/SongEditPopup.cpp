@@ -1,6 +1,6 @@
 #include "SongEditPopup.hpp"
 #include "Theme.hpp"
-#include "../net/Gdsr.hpp"
+#include "../net/SpotiDash.hpp"
 #include "../net/Supabase.hpp"
 
 #include <Geode/ui/Notification.hpp>
@@ -8,7 +8,7 @@
 
 using namespace geode::prelude;
 
-namespace gdsr {
+namespace spotidash {
 
 static constexpr float W = 320.f;
 static constexpr float H = 236.f;
