@@ -3,7 +3,7 @@
 #include "../Compat.hpp"
 #include <Geode/Geode.hpp>
 
-namespace gdsr {
+namespace spotidash {
     enum class AudioOrigin { None, Official, Newgrounds, Library, Jukebox };
 
     struct AudioInfo {
