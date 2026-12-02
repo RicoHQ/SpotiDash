@@ -2,7 +2,7 @@
 
 #include <Geode/Geode.hpp>
 
-namespace gdsr {
+namespace spotidash {
     // A song saved in Jukebox for a song ID.
     struct JukeboxSong {
         std::string uniqueID;
@@ -15,7 +15,7 @@ namespace gdsr {
     // every song Jukebox has for this song ID, except the original
     std::vector<JukeboxSong> jukeboxSongs(int songID);
 
-    // Admins: adds this song ID's Jukebox songs to GDSR as NONGs in the background.
-    // Songs already on GDSR (same name on the same song ID) are skipped. Shows a notification when done.
+    // Admins: adds this song ID's Jukebox songs to SpotiDash as NONGs in the background.
+    // Songs already on SpotiDash (same name on the same song ID) are skipped. Shows a notification when done.
     void syncJukeboxSongs(int songID);
 }
