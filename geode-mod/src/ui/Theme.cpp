@@ -2,7 +2,7 @@
 
 using namespace geode::prelude;
 
-namespace gdsr::ui {
+namespace spotidash::ui {
 
 CCLabelBMFont* label(std::string const& text, char const* font, float scale, ccColor3B color) {
     auto lbl = CCLabelBMFont::create(text.c_str(), font);
