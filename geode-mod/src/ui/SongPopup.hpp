@@ -5,9 +5,9 @@
 #include <Geode/ui/SliderNode.hpp>
 #include <Geode/utils/async.hpp>
 #include <functional>
-#include "../net/Gdsr.hpp"
+#include "../net/SpotiDash.hpp"
 
-namespace gdsr {
+namespace spotidash {
     class SongPopup : public geode::Popup {
     protected:
         std::string m_songId;
