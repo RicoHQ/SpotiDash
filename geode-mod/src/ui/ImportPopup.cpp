@@ -8,7 +8,7 @@
 
 using namespace geode::prelude;
 
-namespace gdsr {
+namespace spotidash {
 
 static constexpr float W = 390.f;
 static constexpr float H = 312.f;
@@ -32,7 +32,7 @@ bool ImportPopup::init(std::string query) {
     m_mode = static_cast<ImportMode>(std::clamp<int64_t>(Mod::get()->getSavedValue<int64_t>("import-mode", 0), 0, MODES - 1));
     m_listType = static_cast<int>(Mod::get()->getSavedValue<int64_t>("import-list", 1));
 
-    auto title = ui::label("GDSR IMPORT", "bigFont.fnt", .5f, ui::ACCENT);
+    auto title = ui::label("SPOTIDASH IMPORT", "bigFont.fnt", .5f, ui::ACCENT);
     title->setPosition({ W / 2, H - 22.f });
     m_mainLayer->addChild(title);
 
@@ -101,8 +101,8 @@ bool ImportPopup::init(std::string query) {
     m_buttonMenu->addChild(m_startBtn);
 
     m_limit->setPlaceholder(m_mode == ImportMode::SongAuthor ? "all" : "2");
-    addLog("Adds every level found, and its song, that GDSR doesn't have yet.", ui::FAINT);
-    setStatus("Levels and songs already on GDSR are skipped.", ui::FAINT);
+    addLog("Adds every level found, and its song, that SpotiDash doesn't have yet.", ui::FAINT);
+    setStatus("Levels and songs already on SpotiDash are skipped.", ui::FAINT);
     refresh();
     return true;
 }
