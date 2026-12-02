@@ -5,22 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090e0b">
 <meta name="description" content="Rate Geometry Dash song replacements: mashups, covers and remixes, organised by level and song ID.">
-<title>GDSR · Geometry Dash Song Ratings</title>
+<title>SpotiDash · Geometry Dash Song Ratings</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' rx='8' fill='%23123020'/%3E%3Crect x='8' y='8' width='16' height='16' rx='2.5' fill='none' stroke='%2334d17a' stroke-width='2.4'/%3E%3Crect x='12.5' y='12.5' width='7' height='7' rx='1' fill='%2334d17a'/%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="GDSR">
-<link rel="stylesheet" href="styles.css?v=30">
+<meta name="apple-mobile-web-app-title" content="SpotiDash">
+<link rel="stylesheet" href="styles.css?v=31">
 </head>
 <body>
 <header class="hdr">
   <div class="hdr-in">
-    <a class="brand" href="#list" aria-label="GDSR home">
+    <a class="brand" href="#list" aria-label="SpotiDash home">
       <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="8" fill="#123020" stroke="#34d17a" stroke-opacity=".5"/><rect x="8" y="8" width="16" height="16" rx="2.5" fill="none" stroke="#34d17a" stroke-width="2.4"/><rect x="12.5" y="12.5" width="7" height="7" rx="1" fill="#34d17a"/></svg>
-      <span>GDSR<small>Song Ratings</small></span>
+      <span>SpotiDash<small>Song Ratings</small></span>
     </a>
     <nav class="nav" aria-label="Main">
       <a href="#list" data-nav="list">The List</a>
@@ -28,7 +28,7 @@
       <div class="nav-dd">
         <a href="#authors" data-nav="authors" aria-haspopup="true">Authors<svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></a>
         <div class="nav-menu" role="menu">
-          <a href="#authors" role="menuitem"><b>All authors</b><small>Browse everyone on GDSR</small></a>
+          <a href="#authors" role="menuitem"><b>All authors</b><small>Browse everyone on SpotiDash</small></a>
           <a href="#authors-ranking" role="menuitem"><b>Author ranking</b><small>Ranked by average score</small></a>
         </div>
       </div>
@@ -46,8 +46,8 @@
       </label>
     </form>
     <a class="hs-btn" id="hsBtn" href="#search" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a>
-    <a class="mod-btn" id="modBtn" href="https://github.com/RicoHQ/gdsr-front/releases/download/geode-mod/ricohq.gdsr.geode" download aria-label="Download the GDSR Geode mod (.geode)" title="Download the GDSR Geode mod (.geode)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Geode mod</span></a>
-    <button class="install-btn" id="installBtn" type="button" hidden aria-label="Install the GDSR app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Install app</span></button>
+    <a class="mod-btn" id="modBtn" href="https://github.com/RicoHQ/SpotiDash/releases/download/geode-mod/ricohq.spotidash.geode" download aria-label="Download the SpotiDash Geode mod (.geode)" title="Download the SpotiDash Geode mod (.geode)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Geode mod</span></a>
+    <button class="install-btn" id="installBtn" type="button" hidden aria-label="Install the SpotiDash app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Install app</span></button>
     <div class="menu-wrap">
       <button class="acct" id="acctBtn" type="button" aria-haspopup="menu" aria-expanded="false"><span class="av">?</span><span class="nm">Sign in</span></button>
       <div class="menu" id="acctMenu" role="menu" hidden></div>
@@ -68,7 +68,7 @@
 
 <footer>
   <div class="ft">
-    <span class="ft-brand">GDSR</span>
+    <span class="ft-brand">SpotiDash</span>
     <nav class="ft-links" aria-label="Footer"><a href="#list">The List</a><a href="#levels">Levels</a><a href="#authors">Authors</a><a href="#playlists">Playlists</a><a href="#settings">Settings</a></nav>
   </div>
 </footer>
@@ -80,6 +80,6 @@
 <div id="modalRoot"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js?v=30"></script>
+<script src="app.js?v=31"></script>
 </body>
 </html>
