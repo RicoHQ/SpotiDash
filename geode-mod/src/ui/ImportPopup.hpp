@@ -8,7 +8,7 @@
 #include <deque>
 #include "../features/SearchImport.hpp"
 
-namespace gdsr {
+namespace spotidash {
     // Admins: add the levels (and their songs) found by a name, creator or song author search.
     class ImportPopup : public geode::Popup {
     protected:
