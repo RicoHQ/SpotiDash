@@ -9,7 +9,7 @@
 
 using namespace geode::prelude;
 
-namespace gdsr {
+namespace spotidash {
 
 static constexpr float W = 440.f;
 static constexpr float H = 290.f;
@@ -59,7 +59,7 @@ void HubPopup::update(float) {
             if (!menu) continue;
             for (auto item : CCArrayExt<CCNode*>(menu->getChildren())) {
                 auto btn = typeinfo_cast<CCMenuItem*>(item);
-                if (!btn || btn->getUserObject("gdsr-off")) continue;
+                if (!btn || btn->getUserObject("spotidash-off")) continue;
                 auto p = menu->convertToWorldSpace(item->getPosition());
                 bool inside = p.y > origin.y + 2.f && p.y < top.y - 2.f;
                 if (btn->isEnabled() != inside) btn->setEnabled(inside);
@@ -78,7 +78,7 @@ void HubPopup::buildHeader() {
     logo->setPosition({ 46.f, H - 25.f });
     m_mainLayer->addChild(logo);
 
-    auto title = ui::label("GDSR", "bigFont.fnt", .62f, ui::TEXT);
+    auto title = ui::label("SpotiDash", "bigFont.fnt", .62f, ui::TEXT);
     title->setAnchorPoint({ 0.f, .5f });
     title->setPosition({ 63.f, H - 21.f });
     m_mainLayer->addChild(title);
@@ -268,7 +268,7 @@ void HubPopup::buildSongs() {
     if (!catalog().loaded) return;
 
     auto list = catalog().ranked(m_typeFilter);
-    if (list.empty()) { setStatus(catalog().songs.empty() ? "No songs on GDSR yet." : "No songs of this type yet.", ui::FAINT); return; }
+    if (list.empty()) { setStatus(catalog().songs.empty() ? "No songs on SpotiDash yet." : "No songs of this type yet.", ui::FAINT); return; }
 
     float rowH = 30.f, gap = 3.f;
     float viewH = CONTENT_TOP - 24.f - CONTENT_BOTTOM;
@@ -326,7 +326,7 @@ void HubPopup::buildSongs() {
             s->audioFile.empty() ? ui::Style::Dark : ui::Style::Primary, 26.f, this, menu_selector(HubPopup::onSongPlay));
         play->setUserObject(CCString::create(s->id));
         play->setPosition({ ROW_W - 16.f, y });
-        if (s->audioFile.empty()) { ui::setEnabled(play, false); play->setUserObject("gdsr-off", CCBool::create(true)); }
+        if (s->audioFile.empty()) { ui::setEnabled(play, false); play->setUserObject("spotidash-off", CCBool::create(true)); }
         menu->addChild(play);
         (void)rowNode;
     }
@@ -438,7 +438,7 @@ void HubPopup::buildRequests() {
 
     if (!m_requestsLoaded) { loadRequestsList(); return; }
     if (m_requests.empty()) {
-        setStatus(queue ? "No pending requests. All caught up!" : "You haven't requested anything yet. Use the GDSR button on a level page.", ui::FAINT);
+        setStatus(queue ? "No pending requests. All caught up!" : "You haven't requested anything yet. Use the SpotiDash button on a level page.", ui::FAINT);
         return;
     }
     auto countLbl = ui::label(fmt::format("{}", m_requests.size()), "bigFont.fnt", .3f, ui::ACCENT);
@@ -717,7 +717,7 @@ void HubPopup::onTab(CCObject* sender) {
 
 void HubPopup::loadCatalog(bool thenRebuild) {
     setLoading(true);
-    m_catalogTask.spawn(gdsr::loadCatalog(), [this, thenRebuild](Result<> res) {
+    m_catalogTask.spawn(spotidash::loadCatalog(), [this, thenRebuild](Result<> res) {
         setLoading(false);
         if (!res) { setStatus(res.unwrapErr(), ui::DANGER); return; }
         if (thenRebuild || m_tab != Tab::Requests) showTab(m_tab);
