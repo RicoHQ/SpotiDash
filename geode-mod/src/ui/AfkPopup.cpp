@@ -8,7 +8,7 @@
 
 using namespace geode::prelude;
 
-namespace gdsr {
+namespace spotidash {
 
 static constexpr float W = 390.f;
 static constexpr float H = 282.f;
@@ -33,7 +33,7 @@ bool AfkPopup::init(std::function<void()> onChanged) {
     auto title = ui::label("AFK ADMIN", "bigFont.fnt", .5f, ui::ACCENT);
     title->setPosition({ W / 2, H - 22.f });
     m_mainLayer->addChild(title);
-    auto sub = ui::label("Adds levels from the game's level lists, and their songs, that GDSR doesn't have yet.", "chatFont.fnt", .58f, ui::MUTED);
+    auto sub = ui::label("Adds levels from the game's level lists, and their songs, that SpotiDash doesn't have yet.", "chatFont.fnt", .58f, ui::MUTED);
     sub->setPosition({ W / 2, H - 40.f });
     if (sub->getScaledContentSize().width > W - 30.f) sub->setScale(sub->getScale() * (W - 30.f) / sub->getScaledContentSize().width);
     m_mainLayer->addChild(sub);
