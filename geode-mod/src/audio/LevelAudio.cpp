@@ -13,7 +13,7 @@
 
 using namespace geode::prelude;
 
-namespace gdsr {
+namespace spotidash {
 
 static std::filesystem::path toPath(std::string const& s) {
     return std::filesystem::path(std::u8string(reinterpret_cast<char8_t const*>(s.data()), s.size()));
