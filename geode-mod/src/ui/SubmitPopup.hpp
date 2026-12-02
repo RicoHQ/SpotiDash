@@ -7,7 +7,7 @@
 #include <Geode/utils/async.hpp>
 #include "../features/Submit.hpp"
 
-namespace gdsr {
+namespace spotidash {
 
     class SubmitPopup : public geode::Popup {
     protected:
