@@ -9,7 +9,7 @@
 
 using namespace geode::prelude;
 
-namespace gdsr {
+namespace spotidash {
 
 static std::string idList(std::set<long long> const& ids) {
     std::string out;
