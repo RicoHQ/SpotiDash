@@ -6,7 +6,7 @@
 #include <functional>
 #include "../features/Guess.hpp"
 
-namespace gdsr {
+namespace spotidash {
     class GuessPopup : public geode::Popup {
     protected:
         struct Round {
