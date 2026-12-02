@@ -29,7 +29,7 @@
 
 #include <asp/fs/std.hpp>
 
-namespace gdsr {
+namespace spotidash {
     // Geode path -> std::filesystem path (Geode's paths are UTF-8)
     inline std::filesystem::path stdPath(asp::fs::PathView path) {
         return path.toStdPath().unwrapOrDefault();
