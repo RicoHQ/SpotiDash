@@ -5,7 +5,7 @@
 #include <Geode/ui/TextInput.hpp>
 #include <Geode/utils/async.hpp>
 
-namespace gdsr {
+namespace spotidash {
     class LoginPopup : public geode::Popup {
     protected:
         geode::TextInput* m_email = nullptr;
