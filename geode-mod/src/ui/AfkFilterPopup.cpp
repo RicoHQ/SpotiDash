@@ -6,7 +6,7 @@
 
 using namespace geode::prelude;
 
-namespace gdsr {
+namespace spotidash {
 
 static constexpr float W = 410.f;
 static constexpr float H = 284.f;
