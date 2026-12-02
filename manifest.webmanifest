@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "GDSR · Geometry Dash Song Ratings",
-  "short_name": "GDSR",
+  "name": "SpotiDash · Geometry Dash Song Ratings",
+  "short_name": "SpotiDash",
   "description": "Rate Geometry Dash mashups, covers and remixes by level and song ID.",
   "start_url": "./#list",
   "scope": "./",
