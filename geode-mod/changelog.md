@@ -1,5 +1,9 @@
+# v2.1.0
+- GDSR is now SpotiDash. The mod has a new ID (ricohq.spotidash): on first launch it copies your sign-in, settings, saved choices and audio cache from the old version, then uninstalls the old version. Restart the game once to finish.
+- The website moved to https://ricohq.github.io/SpotiDash/.
+
 # v2.0.1
-- Fixed the song and request lists sitting off to the bottom left of the GDSR menu on Geode v6.
+- Fixed the song and request lists sitting off to the bottom left of the SpotiDash menu on Geode v6.
 
 # v2.0.0
 - Updated for Geometry Dash 2.2091 and Geode v6. This version needs Geode v6 and won't load on GD 2.2081.
@@ -22,8 +26,8 @@
 - Import: new Level list tab: most downloaded, most liked, trending, recent, featured, magic, awarded and Hall of Fame.
 
 # v1.4.0
-- Admins: opening GDSR on a level page adds every Jukebox song you have for that song ID as a NONG (skips songs already on GDSR). Can be turned off in the settings.
-- Admins: GDSR button on the level search screen. It adds the levels and songs found by level name, creator, or song author (the top 5 most downloaded levels for each of the author's songs).
+- Admins: opening SpotiDash on a level page adds every Jukebox song you have for that song ID as a NONG (skips songs already on SpotiDash). Can be turned off in the settings.
+- Admins: SpotiDash button on the level search screen. It adds the levels and songs found by level name, creator, or song author (the top 5 most downloaded levels for each of the author's songs).
 
 # v1.3.0
 - AFK Admin: filter menu like the game's search: level list (most downloaded, most liked, trending, recent, featured, magic, awarded, Hall of Fame), difficulty faces, demon difficulty, length and rated only.
@@ -37,7 +41,7 @@
 - Clearer errors when a song can't be played.
 
 # v1.1.0
-- GDSR window: ranked list, music player, ratings, request review.
+- SpotiDash window: ranked list, music player, ratings, request review.
 - Guess the Song.
 - NONG song type.
 
