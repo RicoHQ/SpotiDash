@@ -6,14 +6,14 @@
 		"mac": "2.2091",
 		"ios": "2.2091"
 	},
-	"id": "ricohq.gdsr",
-	"name": "GDSR",
-	"version": "v2.0.1",
+	"id": "ricohq.spotidash",
+	"name": "SpotiDash",
+	"version": "v2.1.0",
 	"developer": "RicoHQ",
-	"description": "Browse, play and rate GDSR songs, review requests and send levels and songs from the game",
-	"repository": "https://github.com/RicoHQ/gdsr-front",
+	"description": "Browse, play and rate SpotiDash songs, review requests and send levels and songs from the game",
+	"repository": "https://github.com/RicoHQ/SpotiDash",
 	"links": {
-		"homepage": "https://ricohq.github.io/gdsr-front/"
+		"homepage": "https://ricohq.github.io/SpotiDash/"
 	},
 	"tags": [
 		"music",
@@ -28,8 +28,8 @@
 	},
 	"settings": {
 		"show-button": {
-			"name": "Show GDSR button",
-			"description": "Show the GDSR button on level pages.",
+			"name": "Show SpotiDash button",
+			"description": "Show the SpotiDash button on level pages.",
 			"type": "bool",
 			"default": true
 		},
@@ -41,19 +41,19 @@
 		},
 		"auto-jukebox": {
 			"name": "Auto-add Jukebox songs (admins)",
-			"description": "When you open GDSR on a level page, add the Jukebox NONGs for the level's songs to GDSR, including songs listed in your Jukebox indexes that you haven't downloaded. Songs already on GDSR are skipped.",
+			"description": "When you open SpotiDash on a level page, add the Jukebox NONGs for the level's songs to SpotiDash, including songs listed in your Jukebox indexes that you haven't downloaded. Songs already on SpotiDash are skipped.",
 			"type": "bool",
 			"default": true
 		},
 		"show-menu-button": {
-			"name": "Show GDSR in the main menu",
-			"description": "Adds a GDSR button to the bottom row of the main menu.",
+			"name": "Show SpotiDash in the main menu",
+			"description": "Adds a SpotiDash button to the bottom row of the main menu.",
 			"type": "bool",
 			"default": true
 		},
 		"player-volume": {
 			"name": "Player volume",
-			"description": "Volume for songs played by GDSR (the menu music pauses while they play).",
+			"description": "Volume for songs played by SpotiDash (the menu music pauses while they play).",
 			"type": "int",
 			"default": 80,
 			"min": 0,
