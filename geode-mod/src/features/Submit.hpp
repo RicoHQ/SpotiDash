@@ -3,7 +3,7 @@
 #include "../net/Supabase.hpp"
 #include "../audio/LevelAudio.hpp"
 
-namespace gdsr {
+namespace spotidash {
     struct RemoteState {
         bool levelExists = false;
         std::string levelName;
