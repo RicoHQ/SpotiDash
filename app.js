@@ -1,5 +1,5 @@
 /* =====================================================================
-   GDSR · Geometry Dash Song Ratings
+   SpotiDash · Geometry Dash Song Ratings
    Front-end for the Supabase (Lovable Cloud) database.
    ===================================================================== */
 "use strict";
@@ -7,7 +7,7 @@
 const CONFIG = {
   SUPABASE_URL: "https://c--d7a6c76f-dfcc-4caa-a390-36c8a5e7cafa-prod.lovable.cloud",
   SUPABASE_KEY: "sb_publishable_2Vl-Rwf1mxy8san0hTPeoQ_t5WUv1WV",   // publishable key: safe in front-end code; RLS protects data
-  MOD_URL: "https://github.com/RicoHQ/gdsr-front/releases/download/geode-mod/ricohq.gdsr.geode",
+  MOD_URL: "https://github.com/RicoHQ/SpotiDash/releases/download/geode-mod/ricohq.spotidash.geode",
   AUDIO_BUCKET: "audio",
   BUCKET: 2,                       // seconds per bar in the favourite-part graph
   MAX_AUDIO_MB: 20
@@ -94,9 +94,19 @@ async function fetchAll(make, page = 1000){
   }
 }
 const missingRelation = err => /does not exist|could not find|schema cache|PGRST20[05]|42P01/i.test(String(err && err.message || err));
+/* this site used to be called GDSR: move anything this browser saved under the old names */
+try {
+  for (let i = localStorage.length - 1; i >= 0; i--){
+    const k = localStorage.key(i);
+    if (!k || !k.startsWith("gdsr-")) continue;
+    const nk = "spotidash-" + k.slice(5);
+    if (localStorage.getItem(nk) === null) localStorage.setItem(nk, localStorage.getItem(k));
+    localStorage.removeItem(k);
+  }
+} catch(_){}
 const store = {
-  get(k, d){ try { const v = localStorage.getItem("gdsr-" + k); return v === null ? d : JSON.parse(v); } catch(_){ return d; } },
-  set(k, v){ try { localStorage.setItem("gdsr-" + k, JSON.stringify(v)); } catch(_){} }
+  get(k, d){ try { const v = localStorage.getItem("spotidash-" + k); return v === null ? d : JSON.parse(v); } catch(_){ return d; } },
+  set(k, v){ try { localStorage.setItem("spotidash-" + k, JSON.stringify(v)); } catch(_){} }
 };
 function download(filename, text, type = "application/json"){
   const a = document.createElement("a");
@@ -296,7 +306,7 @@ function overall(s, depth = 0){
   const parts = [a, b, q].filter(v => v !== null);
   return parts.length ? parts.reduce((x, y) => x + y, 0) / parts.length : null;
 }
-/* Song B of a mashup is either a song on GDSR (song_b) or a typed-in song that isn't (song_b_name), rated on the mashup page */
+/* Song B of a mashup is either a song on SpotiDash (song_b) or a typed-in song that isn't (song_b_name), rated on the mashup page */
 const hasExtB = s => s.type === "mashup" && !s.song_b && !!s.song_b_name;
 const voteCountB = s => (DB.statsB && DB.statsB[s.id] && DB.statsB[s.id].votes) || 0;
 function songBScore(s, depth = 0){
@@ -473,8 +483,8 @@ const PL = {
   }
 };
 function exportPlaylist(p){
-  const data = {format:"gdsr-playlist", version:1, name:p.name, songs:p.songs || [], exported_at:new Date().toISOString()};
-  download(`${safeName(p.name || "playlist")}.gdsr.json`, JSON.stringify(data, null, 2));
+  const data = {format:"spotidash-playlist", version:1, name:p.name, songs:p.songs || [], exported_at:new Date().toISOString()};
+  download(`${safeName(p.name || "playlist")}.spotidash.json`, JSON.stringify(data, null, 2));
 }
 function parsePlaylistImport(text){
   text = String(text || "").trim(); if (!text) throw new Error("Nothing to import.");
@@ -492,9 +502,9 @@ function parsePlaylistImport(text){
 function openImportModal(after){
   const bg = openModal({title:"Import playlist", wide:true,
     body:`<div class="form">
-      <p class="muted small" style="margin:0">Paste an exported playlist (.gdsr.json) or a plain list of song IDs, one per line or separated by commas.</p>
+      <p class="muted small" style="margin:0">Paste an exported playlist (.spotidash.json) or a plain list of song IDs, one per line or separated by commas.</p>
       <label class="f">Playlist name<input class="input" id="impName" placeholder="Use the name from the file"></label>
-      <label class="f">Playlist data<textarea class="textarea mono" id="impText" rows="7" placeholder='{"format":"gdsr-playlist","name":"…","songs":["song-id", "…"]}'></textarea></label>
+      <label class="f">Playlist data<textarea class="textarea mono" id="impText" rows="7" placeholder='{"format":"spotidash-playlist","name":"…","songs":["song-id", "…"]}'></textarea></label>
       <label class="f">Or choose a file<input type="file" id="impFile" accept=".json,.txt,application/json,text/plain"></label>
       <p class="small" id="impInfo" style="margin:0"></p></div>`,
     foot:`<button class="btn ghost" data-close type="button">Cancel</button><button class="btn primary" id="impGo" type="button">Import</button>`});
@@ -507,7 +517,7 @@ function openImportModal(after){
   $("#impGo", bg).onclick = async () => {
     try {
       const r = parsePlaylistImport($("#impText", bg).value);
-      if (!r.known.length) throw new Error("None of these song IDs exist on GDSR.");
+      if (!r.known.length) throw new Error("None of these song IDs exist on SpotiDash.");
       const p = await PL.create($("#impName", bg).value.trim() || r.name || "Imported playlist", r.known);
       closeModal(); toast(`Imported ${r.known.length} song${r.known.length === 1 ? "" : "s"}${r.unknown.length ? `, skipped ${r.unknown.length}` : ""}`);
       if (after) after(p); else location.hash = "playlist-" + p.id;
@@ -752,7 +762,7 @@ function renderNowPlaying(){
     $("#npStart").onclick = () => P.playList(ranked(DB.songs).map(x => x.id), 0, "The List");
     return;
   }
-  document.title = `${s.name} · GDSR`;
+  document.title = `${s.name} · SpotiDash`;
   const oldList = $("#npQueue .npq-list"), listTop = oldList ? oldList.scrollTop : 0;
   const paused = P.audio.paused, vis = PREFS.visualizer && !PREFS.reduceMotion, vol = Math.round(P.audio.volume * 100);
   box.innerHTML = `<button class="ib np-qbtn ${NP.queueOpen ? "on" : ""}" id="npQBtn" type="button" aria-label="Queue" aria-controls="npQueue" aria-expanded="${NP.queueOpen}" title="Queue">${ICON.list}<span>Queue</span></button>
@@ -803,7 +813,7 @@ function markPlaying(){
 function updateMedia(){
   const s = P.cur; if (!s || !("mediaSession" in navigator)) return;
   try {
-    navigator.mediaSession.metadata = new MediaMetadata({title:s.name, artist:s.author || "", album:"GDSR · Song ID " + s.song_id});
+    navigator.mediaSession.metadata = new MediaMetadata({title:s.name, artist:s.author || "", album:"SpotiDash · Song ID " + s.song_id});
     navigator.mediaSession.setActionHandler("play", () => P.toggle());
     navigator.mediaSession.setActionHandler("pause", () => P.toggle());
     navigator.mediaSession.setActionHandler("nexttrack", () => P.next());
@@ -1197,7 +1207,7 @@ function breakdownCard(s){
       return `<li><span><span class="lbl">${lbl}</span>${x ? `<a class="nm" href="#song-${x.id}">${esc(x.name)}</a><span class="small muted">${esc(x.author || "")}</span>` : `<span class="nm faint">Not set</span>`}</span><span class="val" style="color:${scoreColor(sc)}">${fmt(sc)}</span></li>`; };
     const bScore = songBScore(s);
     const itemB = hasExtB(s)
-      ? `<li><span><span class="lbl">Song B · not on GDSR</span><span class="nm">${esc(s.song_b_name)}</span><span class="small muted">${s.song_b_author ? authorLinks(s.song_b_author, "", "alink") + " · " : ""}rated here · ${num(voteCountB(s))} vote${voteCountB(s) === 1 ? "" : "s"}</span></span><span class="val" style="color:${scoreColor(bScore)}">${fmt(bScore)}</span></li>`
+      ? `<li><span><span class="lbl">Song B · not on SpotiDash</span><span class="nm">${esc(s.song_b_name)}</span><span class="small muted">${s.song_b_author ? authorLinks(s.song_b_author, "", "alink") + " · " : ""}rated here · ${num(voteCountB(s))} vote${voteCountB(s) === 1 ? "" : "s"}</span></span><span class="val" style="color:${scoreColor(bScore)}">${fmt(bScore)}</span></li>`
       : item("Song B", b);
     return `<section class="card card-pad o-break"><h3>Score breakdown</h3><ul class="breakdown">${item("Song A", a)}${itemB}
       <li><span><span class="lbl">Mashing quality</span><span class="nm">${num(voteCount(s))} vote${voteCount(s) === 1 ? "" : "s"}</span></span><span class="val" style="color:${scoreColor(q)}">${fmt(q)}</span></li></ul>
@@ -1290,7 +1300,7 @@ function renderRateCardExtB(s, el){
   const slider = (id, label, val) => `<div class="rate-row"><label for="${id}">${label}</label><output id="${id}Out" for="${id}" style="color:${scoreColor(val)}">${val}</output></div>
     <input type="range" id="${id}" min="0" max="100" step="1" value="${val}" style="--p:${val}%">`;
   el.innerHTML = `<h3>Rate this mashup</h3>
-    <p class="small muted" style="margin:6px 0 0">Song B isn't on GDSR, so you rate it here along with the mashing quality. Song A is rated on its own page.</p>
+    <p class="small muted" style="margin:6px 0 0">Song B isn't on SpotiDash, so you rate it here along with the mashing quality. Song A is rated on its own page.</p>
     ${slider("rateB", `Song B: <b style="color:var(--text)">${esc(s.song_b_name)}</b>`, sbv)}
     ${slider("rateIn", "Mashing quality", sq)}
     <div class="btns"><button class="btn primary" id="rateSave" type="button">${voted ? "Update votes" : "Submit votes"}</button>${voted ? `<button class="btn ghost" id="rateClear" type="button">Remove</button>` : ""}</div>
@@ -1554,7 +1564,7 @@ function authorCard(a, q){
 }
 const authorsSwitch = cur => `<nav class="subnav" aria-label="Authors views"><a href="#authors"${cur === "all" ? ' aria-current="page"' : ""}>All authors</a><a href="#authors-ranking"${cur === "rank" ? ' aria-current="page"' : ""}>Ranking</a></nav>`;
 function viewAuthors(){
-  return `${dataNotice()}<section class="hero single"><div><h1>Authors</h1><p class="lead">Everyone who made a song, mashup, cover or remix on GDSR. Pick one to see all their songs.</p></div></section>
+  return `${dataNotice()}<section class="hero single"><div><h1>Authors</h1><p class="lead">Everyone who made a song, mashup, cover or remix on SpotiDash. Pick one to see all their songs.</p></div></section>
   ${authorsSwitch("all")}
   <div class="toolbar"><div class="toolbar-right" style="justify-content:flex-start;flex:1 1 100%">
     <label class="field" style="flex:1 1 320px"><span class="sr-only">Search authors</span>${ICON.search}<input id="auQ" type="search" placeholder="Search authors…" value="${esc(state.auQ || "")}" autocomplete="off"></label>
@@ -1650,7 +1660,7 @@ function mountAuth(mode){
     try {
       if (mode === "signup"){
         const r = await run(sb.auth.signUp({email:d.email, password:d.password, options:{data:{username:d.username}, emailRedirectTo:location.origin + location.pathname}}));
-        if (r.data.session){ toast("Welcome to GDSR!"); location.hash = "list"; }
+        if (r.data.session){ toast("Welcome to SpotiDash!"); location.hash = "list"; }
         else show("Check your email to confirm your account, then sign in.", true);
       } else if (mode === "reset"){
         await run(sb.auth.resetPasswordForEmail(d.email, {redirectTo:location.origin + location.pathname + "#account"}));
@@ -1671,7 +1681,7 @@ const REPORT_REASONS = [
   ["wrong_info", "Wrong information", "Name, author, song ID, length or another detail is wrong", ["song","level"]],
   ["broken_audio", "Audio doesn't play", "The audio is missing, broken or the wrong song", ["song"]],
   ["broken_video", "Video doesn't work", "The YouTube video is unavailable or doesn't match", ["song"]],
-  ["duplicate", "Duplicate", "This is already on GDSR", ["song","level"]],
+  ["duplicate", "Duplicate", "This is already on SpotiDash", ["song","level"]],
   ["inappropriate", "Inappropriate content", "Offensive title, audio or video", ["song","level"]],
   ["spam", "Spam", "Not a real song or level", ["song","level"]],
   ["other", "Something else", "Explain below", ["song","level"]]
@@ -1765,7 +1775,7 @@ const SETTINGS_TABS = [["profile","Profile",true],["account","Account & security
 const swRow = (key, title, desc) => `<div class="set-row"><div class="lbl"><b>${title}</b><span>${desc}</span></div><div class="ctl"><label class="switch"><input type="checkbox" data-pref="${key}" ${PREFS[key] ? "checked" : ""} aria-label="${esc(title.replace(/<[^>]*>/g, "").trim())}"><span></span></label></div></div>`;
 function viewSettings(tab){
   const t = SETTINGS_TABS.find(x => x[0] === tab) || SETTINGS_TABS[ME.user ? 0 : 2];
-  return `<section class="hero single" style="margin-bottom:18px"><div><h1>Settings</h1><p class="lead">Manage your profile, account and how GDSR works for you.</p></div></section>
+  return `<section class="hero single" style="margin-bottom:18px"><div><h1>Settings</h1><p class="lead">Manage your profile, account and how SpotiDash works for you.</p></div></section>
   <div class="settings">
     <nav class="side" aria-label="Settings sections">${SETTINGS_TABS.map(([k, l, auth]) => `<a href="#settings-${k}" class="${t[0] === k ? "active" : ""}">${l}${auth && !ME.user ? '<span class="faint small">Sign in</span>' : ""}</a>`).join("")}</nav>
     <div class="set-panel" id="setPanel">${settingsPanel(t[0])}</div>
@@ -1775,7 +1785,7 @@ function settingsPanel(tab){
   const n = myName(), needAuth = `<div class="set-card"><header><h2>Sign in required</h2><p>Sign in to manage this section.</p></header><div class="set-row"><div class="lbl"><b>You're signed out</b><span>Playback, display and data settings still work without an account.</span></div><div class="ctl"><a class="btn primary" href="#login">Sign in</a></div></div></div>`;
   switch (tab){
     case "profile": if (!ME.user) return needAuth;
-      return `<div class="set-card"><header><h2>Profile</h2><p>This is how other people see you on GDSR.</p></header>
+      return `<div class="set-card"><header><h2>Profile</h2><p>This is how other people see you on SpotiDash.</p></header>
         <form id="profForm" novalidate>
           <div class="set-row"><div class="lbl" style="display:flex;gap:14px;align-items:center"><div class="avatar-lg" id="avPrev">${esc(n.slice(0,1).toUpperCase() || "U")}</div><div><b>Avatar</b><span>Generated from your username.</span></div></div></div>
           <div class="set-row"><div class="lbl"><b>Username</b><span>3–24 characters: letters, numbers, _ . or -</span></div><div class="ctl"><input class="input" name="username" value="${esc(n)}" minlength="3" maxlength="24" pattern="[A-Za-z0-9_.\\-]+" required autocomplete="username"></div></div>
@@ -1816,7 +1826,7 @@ function settingsPanel(tab){
         ${swRow("markFav", `<span class="mk mk-f inline">${ICON.heart}</span> Favourite part`, "Show a heart next to songs where you picked a favourite part.")}</div>`;
     case "data": {
       const local = PL.localAll().length;
-      return `<div class="set-card"><header><h2>Your data</h2><p>Download what you've created on GDSR.</p></header>
+      return `<div class="set-card"><header><h2>Your data</h2><p>Download what you've created on SpotiDash.</p></header>
           <div class="set-row"><div class="lbl"><b>Export playlists</b><span>All your playlists as one JSON file of song IDs.</span></div><div class="ctl"><button class="btn" id="expPl" type="button">Export</button></div></div>
           ${ME.user ? `<div class="set-row"><div class="lbl"><b>Export votes</b><span>Every vote you've cast, as CSV.</span></div><div class="ctl"><button class="btn" id="expVotes" type="button">Export</button></div></div>` : ""}</div>
         <div class="set-card danger-zone"><header><h2>Clear this device</h2><p>Removes data stored in this browser only. Your account is not affected.</p></header>
@@ -1854,9 +1864,9 @@ function mountSettings(tab){
   const sm = $("#setMedia"); if (sm) sm.addEventListener("change", () => { setPref("songMedia", sm.value); toast("Saved"); });
   const rp = $("#setRepeat"); if (rp) rp.addEventListener("change", () => { P.repeat = rp.value; store.set("repeat", P.repeat); if (P.cur) renderPlayer(); toast("Saved"); });
   const ep = $("#expPl");
-  if (ep) ep.onclick = async () => { try { const lists = await PL.list(); download(`gdsr-playlists-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({format:"gdsr-playlists", version:1, playlists:lists.map(p => ({name:p.name, songs:p.songs || []}))}, null, 2)); } catch(e){ toast(e.message, true); } };
+  if (ep) ep.onclick = async () => { try { const lists = await PL.list(); download(`spotidash-playlists-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({format:"spotidash-playlists", version:1, playlists:lists.map(p => ({name:p.name, songs:p.songs || []}))}, null, 2)); } catch(e){ toast(e.message, true); } };
   const ev = $("#expVotes");
-  if (ev) ev.onclick = async () => { try { const r = await run(sb.from("votes").select("*").eq("user_id", ME.user.id)); download(`gdsr-votes-${new Date().toISOString().slice(0, 10)}.csv`, toCSV(r.data.map(v => ({song_id:v.song, song:(DB.songById[v.song] || {}).name || "", score:v.score, created_at:v.created_at})), ["song_id","song","score","created_at"]), "text/csv"); } catch(e){ toast(e.message, true); } };
+  if (ev) ev.onclick = async () => { try { const r = await run(sb.from("votes").select("*").eq("user_id", ME.user.id)); download(`spotidash-votes-${new Date().toISOString().slice(0, 10)}.csv`, toCSV(r.data.map(v => ({song_id:v.song, song:(DB.songById[v.song] || {}).name || "", score:v.score, created_at:v.created_at})), ["song_id","song","score","created_at"]), "text/csv"); } catch(e){ toast(e.message, true); } };
   const cp = $("#clrPl"); if (cp) cp.onclick = async () => { if (await confirmBox("Delete all playlists saved in this browser?", {ok:"Delete", danger:true})){ PL.localSave([]); toast("Browser playlists deleted"); render({keepScroll:true}); } };
   const cr = $("#clrPrefs"); if (cr) cr.onclick = async () => { if (await confirmBox("Reset playback and display settings to their defaults?", {ok:"Reset", danger:true})){ Object.assign(PREFS, PREF_DEFAULTS); store.set("prefs", PREFS); applyPrefs(); toast("Preferences reset"); render({keepScroll:true}); } };
 }
@@ -1904,8 +1914,8 @@ function fieldHtml(f, val, ctx = {}){
       return `<div class="f sb-field" data-field="${f.k}" data-songb>
         <span class="sb-label">${esc(f.label)}</span>
         <div class="seg" role="radiogroup" aria-label="Where is Song B?">
-          <label><input type="radio" name="song_b_mode" value="ext" ${ext ? "checked" : ""}><span>Not on GDSR · type it</span></label>
-          <label><input type="radio" name="song_b_mode" value="site" ${ext ? "" : "checked"}><span>On GDSR · choose it</span></label>
+          <label><input type="radio" name="song_b_mode" value="ext" ${ext ? "checked" : ""}><span>Not on SpotiDash · type it</span></label>
+          <label><input type="radio" name="song_b_mode" value="site" ${ext ? "" : "checked"}><span>On SpotiDash · choose it</span></label>
         </div>
         <div class="sb-ext row2">
           <label class="f"><span class="lt">Song name <span class="req">*</span></span><input class="input" name="song_b_name" value="${esc(row.song_b_name || "")}" maxlength="120" placeholder="e.g. Tunak Tunak Tun"></label>
@@ -2009,7 +2019,7 @@ function viewRequest(kind){
     </form></div>
     <a class="card card-pad mod-cta" href="${CONFIG.MOD_URL}" rel="noopener">
       <span class="mod-ic" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="8" y="8" width="16" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="12.5" y="12.5" width="7" height="7" rx="1" fill="currentColor"/></svg></span>
-      <span class="grow"><b>Request from inside the game</b><span>Get the GDSR Geode mod. A button on every level page sends the level and its song, including your Jukebox song. Works on Windows and Android.</span></span>
+      <span class="grow"><b>Request from inside the game</b><span>Get the SpotiDash Geode mod. A button on every level page sends the level and its song, including your Jukebox song. Works on Windows and Android.</span></span>
       <span class="btn sm">${ICON.ext} Download</span>
     </a></div>`;
 }
@@ -2025,7 +2035,7 @@ function mountRequest(kind){
     try {
       const data = readForm(form, fields);
       if (kind === "song" && data.type === "mashup" && !data.song_a) throw new Error("Choose Song A for the mashup.");
-      if (kind === "song" && data.type === "mashup" && !data.song_b && !data.song_b_name) throw new Error("Add Song B: type its name, or choose it if it's on GDSR.");
+      if (kind === "song" && data.type === "mashup" && !data.song_b && !data.song_b_name) throw new Error("Add Song B: type its name, or choose it if it's on SpotiDash.");
       if (kind === "song" && data.song_a && data.song_a === data.song_b) throw new Error("Song A and Song B must be different songs.");
       await run(sb.from(kind === "song" ? "song_requests" : "level_requests").insert({...data, user_id:ME.user.id, status:"pending"}));
       form.reset(); applyShowIf(form, fields);
@@ -2083,7 +2093,7 @@ async function mountPlaylist(id){
           <button class="btn" id="pdExport" type="button">Export</button><button class="btn" id="pdCopy" type="button">${ICON.copy} Copy IDs</button>
           ${own ? `<button class="btn" id="pdRename" type="button">Rename</button>${!String(p.id).startsWith("local-") ? `<button class="btn" id="pdPublic" type="button">${p.is_public ? "Make private" : "Make public"}</button>` : ""}<button class="btn danger" id="pdDelete" type="button">Delete</button>` : ""}
         </div>${p.is_public && !String(p.id).startsWith("local-") ? `<p class="small muted" style="margin:10px 0 0">Anyone with the link can view: <span class="mono">${esc(location.origin + location.pathname)}#playlist-${esc(p.id)}</span></p>` : ""}</div></section>
-      ${missing ? `<div class="notice" style="margin-top:16px">${missing} song${missing === 1 ? " is" : "s are"} no longer on GDSR and ${missing === 1 ? "was" : "were"} hidden.</div>` : ""}
+      ${missing ? `<div class="notice" style="margin-top:16px">${missing} song${missing === 1 ? " is" : "s are"} no longer on SpotiDash and ${missing === 1 ? "was" : "were"} hidden.</div>` : ""}
       <section class="section"><div class="table" id="pdList">${songs.length ? songs.map((s, i) => `<div class="row" data-song="${s.id}" style="grid-template-columns:30px 38px minmax(0,1fr) auto ${own ? "auto" : ""}">
           <span class="rank">${i + 1}</span>${playBtn(s)}
           <span class="ttl"><span class="tline"><a class="t" href="#song-${s.id}">${esc(s.name)}</a>${marks(s)}</span><span class="sub">${esc(s.author || "")} · ${esc(TYPE_LABEL[s.type] || "")} · ${esc(lenText(s.length))}</span></span>
@@ -2212,7 +2222,7 @@ async function admRequests(main, kind){
   const rows = r.data || [];
   const val = (f, v, q) => {
     if (f.type === "songb") return q.song_b ? (DB.songById[q.song_b] ? `<a class="link" href="#song-${q.song_b}">${esc(DB.songById[q.song_b].name)}</a>` : `<span class="mono">${esc(q.song_b)}</span>`)
-      : q.song_b_name ? `${esc(q.song_b_name)}${q.song_b_author ? ` · ${esc(q.song_b_author)}` : ""} <span class="faint">(not on GDSR)</span>` : '<span class="faint">—</span>';
+      : q.song_b_name ? `${esc(q.song_b_name)}${q.song_b_author ? ` · ${esc(q.song_b_author)}` : ""} <span class="faint">(not on SpotiDash)</span>` : '<span class="faint">—</span>';
     if (v === null || v === undefined || v === "") return '<span class="faint">—</span>';
     if (f.type === "song") return DB.songById[v] ? `<a class="link" href="#song-${v}">${esc(DB.songById[v].name)}</a>` : `<span class="mono">${esc(v)}</span>`;
     if (f.type === "audio") return `<audio controls preload="none" data-audio="${esc((v))}" style="height:32px;max-width:100%"></audio>`;
@@ -2314,7 +2324,7 @@ function admEditForm({title, fields, row, onSave, folder, users}){
     try {
       const data = readForm(form, fields);
       if (data.type === "mashup" && data.song_a && data.song_a === data.song_b) throw new Error("Song A and Song B must be different songs.");
-      if (data.type === "mashup" && "song_b_name" in data && !data.song_b && !data.song_b_name) throw new Error("Add Song B: type its name, or choose it if it's on GDSR.");
+      if (data.type === "mashup" && "song_b_name" in data && !data.song_b && !data.song_b_name) throw new Error("Add Song B: type its name, or choose it if it's on SpotiDash.");
       await onSave(data); closeModal();
     } catch(e){ msg.hidden = false; msg.textContent = e.message; btn.disabled = false; }
   };
@@ -2782,7 +2792,7 @@ function render(opts = {}){
     case "admin": title = "Admin"; app.innerHTML = viewAdmin(r.id); mountAdmin(r.id); break;
     default: notFound(); title = "Not found";
   }
-  document.title = `${title} · GDSR`;
+  document.title = `${title} · SpotiDash`;
   if (P.cur) document.documentElement.style.setProperty("--player-h", $("#player").offsetHeight + "px");
   if (opts.keepScroll) window.scrollTo(0, y); else window.scrollTo({top:0, behavior:"instant"});
 }
@@ -2811,7 +2821,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
 window.addEventListener("beforeinstallprompt", e => {        // Chrome / Edge / Samsung Internet on Android (and desktop)
   e.preventDefault(); PWA.prompt = e; updateInstallUI();
 });
-window.addEventListener("appinstalled", () => { PWA.prompt = null; PWA.standalone = true; updateInstallUI(); toast("GDSR installed. Open it from your home screen."); });
+window.addEventListener("appinstalled", () => { PWA.prompt = null; PWA.standalone = true; updateInstallUI(); toast("SpotiDash installed. Open it from your home screen."); });
 function updateInstallUI(){
   const b = $("#installBtn"); if (b) b.hidden = !PWA.prompt || PWA.standalone;
   const row = $("#installRow"); if (row) row.innerHTML = installRowHtml();
@@ -2821,12 +2831,12 @@ async function installApp(){
   if (!PWA.prompt){ toast(PWA.standalone ? "You're already using the installed app." : "Open this site in Chrome on Android, then use “Install app” or the browser menu → Add to Home screen.", !PWA.standalone); return; }
   PWA.prompt.prompt();
   const choice = await PWA.prompt.userChoice.catch(() => null);
-  if (choice && choice.outcome === "accepted") toast("Installing GDSR…");
+  if (choice && choice.outcome === "accepted") toast("Installing SpotiDash…");
   PWA.prompt = null; updateInstallUI();
 }
 function installRowHtml(){
   if (PWA.standalone) return `<div class="lbl"><b>Install app</b><span>You're using the installed app.</span></div><div class="ctl"><span class="badge approved">Installed</span></div>`;
-  return `<div class="lbl"><b>Install app</b><span>${PWA.prompt ? "Add GDSR to your home screen. It opens full-screen like a normal app." : "On Android, open this site in Chrome and choose Install app (or menu → Add to Home screen)."}</span></div><div class="ctl"><button class="btn ${PWA.prompt ? "primary" : ""}" id="installRowBtn" type="button" ${PWA.prompt ? "" : "disabled"}>Install</button></div>`;
+  return `<div class="lbl"><b>Install app</b><span>${PWA.prompt ? "Add SpotiDash to your home screen. It opens full-screen like a normal app." : "On Android, open this site in Chrome and choose Install app (or menu → Add to Home screen)."}</span></div><div class="ctl"><button class="btn ${PWA.prompt ? "primary" : ""}" id="installRowBtn" type="button" ${PWA.prompt ? "" : "disabled"}>Install</button></div>`;
 }
 
 /* =====================================================================
