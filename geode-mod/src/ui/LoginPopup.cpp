@@ -5,7 +5,7 @@
 
 using namespace geode::prelude;
 
-namespace gdsr {
+namespace spotidash {
 
 LoginPopup* LoginPopup::create(geode::Function<void()> onDone) {
     auto ret = new LoginPopup();
@@ -22,7 +22,7 @@ bool LoginPopup::init(geode::Function<void()> onDone) {
     m_onDone = std::move(onDone);
     auto size = m_mainLayer->getContentSize();
 
-    auto title = ui::label("Sign in to GDSR", "bigFont.fnt", .55f, ui::TEXT);
+    auto title = ui::label("Sign in to SpotiDash", "bigFont.fnt", .55f, ui::TEXT);
     title->setPosition(size.width / 2, size.height - 24.f);
     m_mainLayer->addChild(title);
 
