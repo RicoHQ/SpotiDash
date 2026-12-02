@@ -51,7 +51,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: GDSR Geode mod
+          name: SpotiDash Geode mod
           path: ${{ steps.build.outputs.build-output }}
 
       - name: Publish to the "geode-mod" release
@@ -62,7 +62,7 @@ jobs:
         run: |
           ls -la "$OUT"
           if ! gh release view geode-mod --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
-            gh release create geode-mod --repo "$GITHUB_REPOSITORY" --target main --title "GDSR Geode mod" \
-              --notes "Download ricohq.gdsr.geode and drop it in your Geode mods folder (or install it from a file in the Geode menu). Works on Windows, macOS and Android."
+            gh release create geode-mod --repo "$GITHUB_REPOSITORY" --target main --title "SpotiDash Geode mod" \
+              --notes "Download ricohq.spotidash.geode and drop it in your Geode mods folder (or install it from a file in the Geode menu). Works on Windows, macOS and Android."
           fi
           gh release upload geode-mod "$OUT"/*.geode --repo "$GITHUB_REPOSITORY" --clobber
