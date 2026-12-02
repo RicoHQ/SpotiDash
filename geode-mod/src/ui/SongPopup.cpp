@@ -7,7 +7,7 @@
 
 using namespace geode::prelude;
 
-namespace gdsr {
+namespace spotidash {
 
 static constexpr float W = 330.f;
 static constexpr float H = 236.f;
@@ -174,7 +174,7 @@ void SongPopup::refreshRating() {
     ui::setEnabled(m_saveBtn, in && m_voteLoaded && !m_busy);
     ui::setEnabled(m_removeBtn, in && !m_busy);
     ui::setButtonText(m_saveBtn, m_vote ? "Update" : "Save rating", ui::Style::Primary, 96.f, 26.f, .36f);
-    if (!in) setStatus("Ratings use your GDSR account.", ui::FAINT);
+    if (!in) setStatus("Ratings use your SpotiDash account.", ui::FAINT);
 }
 
 void SongPopup::refreshPlay() {
