@@ -7,7 +7,7 @@
 
 using namespace geode::prelude;
 
-namespace gdsr {
+namespace spotidash {
 
 static std::vector<std::string> split(std::string const& s, std::string const& sep) {
     std::vector<std::string> out;

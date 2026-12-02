@@ -6,7 +6,7 @@
 
 using namespace geode::prelude;
 
-namespace gdsr {
+namespace spotidash {
 
 static Session g_session;
 
@@ -61,7 +61,7 @@ static std::string errorText(web::WebResponse const& res) {
                 auto text = v[key].asString().unwrap();
                 if (text == "Invalid login credentials") return "Wrong email or password.";
                 if (text.find("Email not confirmed") != std::string::npos) return "Confirm your email first (check your inbox).";
-                if (text.find("duplicate key") != std::string::npos) return "That's already on GDSR or already requested.";
+                if (text.find("duplicate key") != std::string::npos) return "That's already on SpotiDash or already requested.";
                 if (text.find("row-level security") != std::string::npos) return "Your account isn't allowed to do that.";
                 return text;
             }
@@ -69,7 +69,7 @@ static std::string errorText(web::WebResponse const& res) {
     }
     if (res.code() == 0 || res.code() < 0) {
         auto err = std::string(res.errorMessage());
-        return err.empty() ? "Couldn't reach GDSR. Check your internet connection." : err;
+        return err.empty() ? "Couldn't reach SpotiDash. Check your internet connection." : err;
     }
     if (body.size() > 160) body = body.substr(0, 157) + "...";
     return fmt::format("Request failed ({}) {}", res.code(), body);

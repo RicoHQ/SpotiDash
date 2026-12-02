@@ -2,7 +2,7 @@
 
 #include "Supabase.hpp"
 
-namespace gdsr {
+namespace spotidash {
     // a level from the Geometry Dash servers' level lists
     struct GDLevel {
         long long levelID = 0;
