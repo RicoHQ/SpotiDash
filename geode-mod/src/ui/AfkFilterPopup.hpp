@@ -5,7 +5,7 @@
 #include <functional>
 #include "../net/GDServers.hpp"
 
-namespace gdsr {
+namespace spotidash {
     // Which level list AFK Admin reads, and the same filters as the game's search screen.
     class AfkFilterPopup : public geode::Popup {
     protected:
