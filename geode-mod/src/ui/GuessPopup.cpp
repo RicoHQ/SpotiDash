@@ -6,14 +6,14 @@
 
 using namespace geode::prelude;
 
-namespace gdsr {
+namespace spotidash {
 
 static constexpr float W = 400.f;
 static constexpr float H = 272.f;
 static constexpr float CHOICE_W = 182.f;
 static constexpr float CHOICE_H = 38.f;
 static constexpr int MAX_PLAYS = 3;
-static char const* GUESS_PLAYER_ID = "gdsr-guess";
+static char const* GUESS_PLAYER_ID = "spotidash-guess";
 
 static std::mt19937& rng() {
     static std::mt19937 gen{ std::random_device{}() };
