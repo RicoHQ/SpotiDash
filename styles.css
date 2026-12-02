@@ -475,7 +475,7 @@ a.alink:hover,a.plalink:hover{color:var(--accent-strong);text-decoration-color:c
 .a-top .grow{min-width:0}
 .avatar-md{width:42px;height:42px;flex:none;border-radius:50%;background:var(--accent-soft);color:var(--accent-strong);display:grid;place-items:center;font-weight:800;font-size:17px;border:1px solid var(--accent-line)}
 
-/* ---------- Song B (on GDSR or typed in) ---------- */
+/* ---------- Song B (on SpotiDash or typed in) ---------- */
 .sb-field{display:grid;gap:10px;grid-column:1 / -1}
 .sb-label{font-size:13px;color:var(--muted);font-weight:500}
 .seg{display:flex;gap:4px;padding:4px;background:var(--bg2);border:1px solid var(--border);border-radius:11px;flex-wrap:wrap}
