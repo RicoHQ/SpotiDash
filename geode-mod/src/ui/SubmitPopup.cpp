@@ -11,7 +11,7 @@
 
 using namespace geode::prelude;
 
-namespace gdsr {
+namespace spotidash {
 
 static constexpr float W = 420.f;
 static constexpr float H = 292.f;
@@ -60,7 +60,7 @@ void SubmitPopup::buildHeader() {
     logo->setPosition({ 46.f, H - 25.f });
     m_mainLayer->addChild(logo);
 
-    auto title = ui::label("GDSR", "bigFont.fnt", .62f, ui::TEXT);
+    auto title = ui::label("SpotiDash", "bigFont.fnt", .62f, ui::TEXT);
     title->setAnchorPoint({ 0.f, .5f });
     title->setPosition({ 63.f, H - 21.f });
     m_mainLayer->addChild(title);
@@ -70,8 +70,8 @@ void SubmitPopup::buildHeader() {
     m_modeLabel->setPosition({ 63.f, H - 36.f });
     m_mainLayer->addChild(m_modeLabel);
 
-    auto hub = ui::button("Open GDSR", ui::Style::Dark, 70.f, 17.f, this, menu_selector(SubmitPopup::onOpenHub), .28f);
-    hub->setPosition({ 63.f + title->getScaledContentSize().width + 8.f + 35.f, H - 21.f });
+    auto hub = ui::button("Open SpotiDash", ui::Style::Dark, 84.f, 17.f, this, menu_selector(SubmitPopup::onOpenHub), .28f);
+    hub->setPosition({ 63.f + title->getScaledContentSize().width + 8.f + 42.f, H - 21.f });
     m_buttonMenu->addChild(hub);
 
     m_accountNode = CCNode::create();
@@ -248,7 +248,7 @@ void SubmitPopup::refreshAccount() {
     m_accountNode->addChild(m_accountMenu);
 
     bool admin = signedIn() && session().isAdmin;
-    m_modeLabel->setString(!signedIn() ? "Sign in to request songs and levels" : admin ? "Admin  -  adds go straight to GDSR" : "Requests are reviewed by admins");
+    m_modeLabel->setString(!signedIn() ? "Sign in to request songs and levels" : admin ? "Admin  -  adds go straight to SpotiDash" : "Requests are reviewed by admins");
 
     if (!signedIn()) {
         auto btn = ui::button("Sign in", ui::Style::Primary, 74.f, 24.f, this, menu_selector(SubmitPopup::onSignIn), .4f);
@@ -282,11 +282,11 @@ void SubmitPopup::refreshCards() {
     m_levelTick->toggle(m_wantLevel);
     m_levelTick->setEnabled(!levelBlocked);
     m_levelTick->setVisible(!levelBlocked);
-    if (!signedIn()) { m_levelStatus->setString("Sign in to check GDSR"); m_levelStatus->setColor(ui::FAINT); }
-    else if (!m_remoteLoaded) { m_levelStatus->setString("Checking GDSR..."); m_levelStatus->setColor(ui::FAINT); }
-    else if (m_remote.levelExists) { m_levelStatus->setString("Already on GDSR"); m_levelStatus->setColor(ui::GOLD); }
+    if (!signedIn()) { m_levelStatus->setString("Sign in to check SpotiDash"); m_levelStatus->setColor(ui::FAINT); }
+    else if (!m_remoteLoaded) { m_levelStatus->setString("Checking SpotiDash..."); m_levelStatus->setColor(ui::FAINT); }
+    else if (m_remote.levelExists) { m_levelStatus->setString("Already on SpotiDash"); m_levelStatus->setColor(ui::GOLD); }
     else if (m_remote.levelRequested) { m_levelStatus->setString("You already requested this level"); m_levelStatus->setColor(ui::GOLD); }
-    else { m_levelStatus->setString(m_wantLevel ? (admin ? "Will be added" : "Will be requested") : "Not on GDSR yet"); m_levelStatus->setColor(m_wantLevel ? ui::ACCENT : ui::FAINT); }
+    else { m_levelStatus->setString(m_wantLevel ? (admin ? "Will be added" : "Will be requested") : "Not on SpotiDash yet"); m_levelStatus->setColor(m_wantLevel ? ui::ACCENT : ui::FAINT); }
     if (!m_audio.readable) m_wantSong = false;
     m_songTick->toggle(m_wantSong);
     m_songTick->setEnabled(m_audio.readable);
@@ -327,7 +327,7 @@ void SubmitPopup::refreshSongFields() {
 
 void SubmitPopup::refreshSubmit() {
     bool admin = signedIn() && session().isAdmin;
-    std::string text = !signedIn() ? "Sign in" : admin ? "Add to GDSR" : "Send request";
+    std::string text = !signedIn() ? "Sign in" : admin ? "Add to SpotiDash" : "Send request";
     ui::setButtonText(m_submit, text, ui::Style::Primary, 136.f, 28.f, .42f);
     bool can = !m_busy && (!signedIn() || m_wantLevel || m_wantSong);
     ui::setEnabled(m_submit, can);
@@ -353,7 +353,7 @@ void SubmitPopup::setBusy(bool busy) {
 void SubmitPopup::runChecks() {
     m_remoteLoaded = false;
     refreshCards();
-    setStatus("Checking GDSR...", ui::FAINT);
+    setStatus("Checking SpotiDash...", ui::FAINT);
     m_checkTask.spawn(fetchRemote(m_level->m_levelID.value(), m_audio.songID), [this](Result<RemoteState> result) {
         if (!result) {
             setStatus(result.unwrapErr(), ui::DANGER);
@@ -388,7 +388,7 @@ void SubmitPopup::onType(CCObject* sender) {
     m_type = TYPE_KEYS[i];
     refreshSongFields();
     if (m_type == "mashup" && m_remoteLoaded && m_remote.originalSongUUID.empty()) {
-        setStatus("Mashups need the original song on GDSR first.", ui::GOLD);
+        setStatus("Mashups need the original song on SpotiDash first.", ui::GOLD);
     } else {
         setStatus("", ui::FAINT);
     }
@@ -444,7 +444,7 @@ void SubmitPopup::onSubmit(CCObject*) {
         if (m_type == "mashup") {
             job.songBName = utils::string::trim(std::string(m_songBInput->getString()));
             job.songA = m_remote.originalSongUUID;
-            if (job.songA.empty()) { setStatus("Mashups need the original song on GDSR first.", ui::DANGER); return; }
+            if (job.songA.empty()) { setStatus("Mashups need the original song on SpotiDash first.", ui::DANGER); return; }
             if (job.songBName.empty()) { setStatus("Type the name of Song B.", ui::DANGER); m_songBInput->focus(); return; }
         } else {
             job.author = utils::string::trim(std::string(m_authorInput->getString()));
@@ -474,7 +474,7 @@ void SubmitPopup::onSubmit(CCObject*) {
             return;
         }
         auto summary = result.unwrap();
-        Notification::create(summary.empty() ? "Sent to GDSR" : summary, NotificationIcon::Success)->show();
+        Notification::create(summary.empty() ? "Sent to SpotiDash" : summary, NotificationIcon::Success)->show();
         setStatus(summary + ".", ui::ACCENT);
         // re-check so the cards show the new state (and you can't send twice)
         if (m_wantSong) m_wantSong = false;
