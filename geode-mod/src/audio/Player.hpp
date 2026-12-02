@@ -8,7 +8,7 @@
 
 namespace FMOD { class Sound; class Channel; }
 
-namespace gdsr {
+namespace spotidash {
     // Plays through the game's FMOD system and pauses the menu music meanwhile.
     class Player : public cocos2d::CCObject {
     public:
