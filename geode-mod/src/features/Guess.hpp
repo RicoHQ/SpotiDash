@@ -1,8 +1,8 @@
 #pragma once
 
-#include "../net/Gdsr.hpp"
+#include "../net/SpotiDash.hpp"
 
-namespace gdsr {
+namespace spotidash {
     struct GuessLevel { char const* key; char const* label; float clip; float mult; };
     inline constexpr GuessLevel GUESS_LEVELS[] = {
         { "easy", "Easy", 8.f, 1.f },
