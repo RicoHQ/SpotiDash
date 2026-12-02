@@ -6,7 +6,7 @@
 
 using namespace geode::prelude;
 
-namespace gdsr {
+namespace spotidash {
 
 static std::string trimmed(std::string s) {
     while (!s.empty() && std::isspace(static_cast<unsigned char>(s.back()))) s.pop_back();
@@ -15,8 +15,8 @@ static std::string trimmed(std::string s) {
     return s.substr(i);
 }
 
-// songs by this author that are already on GDSR (also catches music library songs)
-static arc::Future<Result<std::vector<long long>>> gdsrSongsBy(std::string author) {
+// songs by this author that are already on SpotiDash (also catches music library songs)
+static arc::Future<Result<std::vector<long long>>> spotidashSongsBy(std::string author) {
     std::string pattern;
     for (unsigned char c : author) {
         // characters that mean something to the filter are dropped, the rest is percent-encoded
@@ -81,7 +81,7 @@ arc::Future<Result<std::vector<ImportStep>>> planImport(ImportMode mode, std::st
         std::vector<long long> songs;
         auto ng = co_await fetchArtistSongs(query, limit);
         if (ng) songs = ng.unwrap();
-        auto known = co_await gdsrSongsBy(query);
+        auto known = co_await spotidashSongsBy(query);
         auto knownIDs = std::move(known).unwrapOr(std::vector<long long>{});
         for (auto id : knownIDs) {
             if (limit && static_cast<int>(songs.size()) >= limit) break;
