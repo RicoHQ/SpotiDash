@@ -7,7 +7,7 @@
 
 using namespace geode::prelude;
 
-namespace gdsr {
+namespace spotidash {
 
 Player* Player::get() {
     static Player* instance = [] { auto p = new Player(); p->retain(); return p; }();
@@ -55,7 +55,7 @@ static FMOD_RESULT openSound(FMOD::System* system, std::filesystem::path const& 
     // some FMOD builds read the path in the system code page
     if (auto r2 = system->createSound(file.string().c_str(), mode, nullptr, out); r2 == FMOD_OK && *out) return r2;
 #endif
-    log::warn("GDSR player: opening {} from disk failed ({}), trying memory", file.filename().string(), fmodErr(r));
+    log::warn("SpotiDash player: opening {} from disk failed ({}), trying memory", file.filename().string(), fmodErr(r));
     auto data = file::readBinary(aspPath(file));
     if (!data || data.unwrap().empty()) return r;
     keep = std::move(data).unwrap();
@@ -88,7 +88,7 @@ Result<> Player::play(std::filesystem::path const& file, std::string id, std::st
     freeSound();
     auto r = openSound(system, file, FMOD_CREATESTREAM | FMOD_2D, &m_sound, m_data);
     if (r != FMOD_OK || !m_sound) {
-        log::warn("GDSR player: createSound failed for {} ({})", file.filename().string(), fmodErr(r));
+        log::warn("SpotiDash player: createSound failed for {} ({})", file.filename().string(), fmodErr(r));
         m_sound = nullptr;
         // a bad cached copy gets downloaded again next time
         if (!audioExtOfFile(file)) std::filesystem::remove(file, ec);
@@ -100,7 +100,7 @@ Result<> Player::play(std::filesystem::path const& file, std::string id, std::st
     if (m_lengthMs && startMs >= m_lengthMs) startMs = 0;
 
     r = system->playSound(m_sound, nullptr, true, &m_channel);
-    if (r != FMOD_OK || !m_channel) { log::warn("GDSR player: playSound failed ({})", fmodErr(r)); freeSound(); return Err(fmt::format("Couldn't start playback ({}).", fmodErr(r))); }
+    if (r != FMOD_OK || !m_channel) { log::warn("SpotiDash player: playSound failed ({})", fmodErr(r)); freeSound(); return Err(fmt::format("Couldn't start playback ({}).", fmodErr(r))); }
     m_channel->setVolume(playerVolume());
     if (startMs) m_channel->setPosition(startMs, FMOD_TIMEUNIT_MS);
     m_channel->setPaused(false);
