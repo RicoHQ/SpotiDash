@@ -17,7 +17,7 @@
 
 using namespace geode::prelude;
 
-namespace gdsr {
+namespace spotidash {
 
 static std::filesystem::path toPath(std::string const& s) {
     return std::filesystem::path(std::u8string(reinterpret_cast<char8_t const*>(s.data()), s.size()));
@@ -107,7 +107,7 @@ std::vector<JukeboxSong> jukeboxSongs(int songID) {
             }
         }
     }
-    log::info("GDSR: found {} Jukebox song(s) for song {}", out.size(), songID);
+    log::info("SpotiDash: found {} Jukebox song(s) for song {}", out.size(), songID);
     return out;
 }
 
@@ -201,8 +201,8 @@ static void note(std::string const& text, NotificationIcon icon) {
 void syncJukeboxSongs(int songID) {
     if (songID <= 0) return;
     if (!Mod::get()->getSettingValue<bool>("auto-jukebox")) return;
-    if (!signedIn() || !session().isAdmin) { log::info("GDSR Jukebox sync skipped: not signed in as an admin"); return; }
-    if (!Loader::get()->isModLoaded("fleym.nongd")) { log::info("GDSR Jukebox sync skipped: Jukebox isn't installed"); return; }
+    if (!signedIn() || !session().isAdmin) { log::info("SpotiDash Jukebox sync skipped: not signed in as an admin"); return; }
+    if (!Loader::get()->isModLoaded("fleym.nongd")) { log::info("SpotiDash Jukebox sync skipped: Jukebox isn't installed"); return; }
 
     // each Jukebox song is sent once per game session
     static std::set<std::string> sent;
@@ -211,7 +211,7 @@ void syncJukeboxSongs(int songID) {
 
     auto songs = jukeboxSongs(songID);
     if (songs.empty()) {
-        if (toldEmpty.insert(songID).second) note(fmt::format("GDSR: Jukebox has no NONGs for song {}", songID), NotificationIcon::Info);
+        if (toldEmpty.insert(songID).second) note(fmt::format("SpotiDash: Jukebox has no NONGs for song {}", songID), NotificationIcon::Info);
         return;
     }
     std::vector<JukeboxSong> fresh;
@@ -225,27 +225,27 @@ void syncJukeboxSongs(int songID) {
     if (fresh.empty()) return;
     for (auto const& k : keys) sent.insert(k);
     running.insert(songID);
-    note(fmt::format("GDSR: checking {} Jukebox NONG{} for song {}...", fresh.size(), fresh.size() == 1 ? "" : "s", songID), NotificationIcon::Loading);
+    note(fmt::format("SpotiDash: checking {} Jukebox NONG{} for song {}...", fresh.size(), fresh.size() == 1 ? "" : "s", songID), NotificationIcon::Loading);
 
-    // outlives the popup, so closing GDSR doesn't stop it
+    // outlives the popup, so closing SpotiDash doesn't stop it
     static std::map<int, std::unique_ptr<geode::async::TaskHolder<Result<SyncResult>>>> tasks;
     auto& holder = tasks[songID];
     holder = std::make_unique<geode::async::TaskHolder<Result<SyncResult>>>();
     holder->spawn(runSync(songID, std::move(fresh)), [songID, keys](Result<SyncResult> res) {
         running.erase(songID);
         if (!res) {
-            // try again next time GDSR is opened on this level
+            // try again next time SpotiDash is opened on this level
             for (auto const& k : keys) sent.erase(k);
-            note("GDSR Jukebox: " + res.unwrapErr(), NotificationIcon::Error);
+            note("SpotiDash Jukebox: " + res.unwrapErr(), NotificationIcon::Error);
             return;
         }
         auto r = res.unwrap();
         log::info("Jukebox sync for {}: {} added, {} skipped, {} failed", songID, r.added, r.skipped, r.problems.size());
         for (auto const& p : r.problems) log::warn("Jukebox sync for {}: {}", songID, p);
         std::string text;
-        if (r.added) text = fmt::format("GDSR: added {} Jukebox NONG{} for song {}", r.added, r.added == 1 ? "" : "s", songID);
-        else if (r.problems.empty()) text = fmt::format("GDSR: song {}'s Jukebox NONGs are already on GDSR", songID);
-        else text = fmt::format("GDSR: couldn't add Jukebox NONGs for song {}", songID);
+        if (r.added) text = fmt::format("SpotiDash: added {} Jukebox NONG{} for song {}", r.added, r.added == 1 ? "" : "s", songID);
+        else if (r.problems.empty()) text = fmt::format("SpotiDash: song {}'s Jukebox NONGs are already on SpotiDash", songID);
+        else text = fmt::format("SpotiDash: couldn't add Jukebox NONGs for song {}", songID);
         if (!r.problems.empty()) text += fmt::format(" ({} failed: {})", r.problems.size(), r.problems.front());
         note(text, r.added ? NotificationIcon::Success : (r.problems.empty() ? NotificationIcon::Info : NotificationIcon::Warning));
     });
