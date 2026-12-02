@@ -8,7 +8,7 @@
 
 using namespace geode::prelude;
 
-namespace gdsr {
+namespace spotidash {
 std::string levelDifficultyName(GJGameLevel* level) {
     if (level->m_demon.value() > 0) {
         switch (level->m_demonDifficulty) {
