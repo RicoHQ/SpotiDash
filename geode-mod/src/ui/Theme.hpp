@@ -4,7 +4,7 @@
 #include <Geode/Geode.hpp>
 #include <Geode/ui/NineSlice.hpp>
 
-namespace gdsr::ui {
+namespace spotidash::ui {
     inline constexpr cocos2d::ccColor3B TEXT   {230, 240, 234};
     inline constexpr cocos2d::ccColor3B MUTED  {143, 167, 154};
     inline constexpr cocos2d::ccColor3B FAINT  { 93, 115, 103};
