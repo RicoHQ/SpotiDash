@@ -3,7 +3,7 @@
 #include "../net/GDServers.hpp"
 #include <set>
 
-namespace gdsr {
+namespace spotidash {
     struct AfkJob {
         GDLevel level;
         bool addLevel = false;
@@ -14,7 +14,7 @@ namespace gdsr {
     struct AfkPage {
         int page = 0;
         int checked = 0;
-        std::vector<AfkJob> jobs;    // only levels with something missing on GDSR
+        std::vector<AfkJob> jobs;    // only levels with something missing on SpotiDash
     };
 
     struct AfkResult {
@@ -24,7 +24,7 @@ namespace gdsr {
     };
 
     arc::Future<geode::Result<AfkPage>> afkFetchPage(GDSearch search, int page, bool levels, bool songs);
-    // keeps the levels with something GDSR is missing; `queued` holds song IDs already lined up this run
+    // keeps the levels with something SpotiDash is missing; `queued` holds song IDs already lined up this run
     arc::Future<geode::Result<std::vector<AfkJob>>> afkJobsFor(std::vector<GDLevel> levels, bool wantLevels, bool wantSongs, std::set<long long> queued);
     arc::Future<geode::Result<AfkResult>> afkImport(AfkJob job);
 }
