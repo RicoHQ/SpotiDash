@@ -1,4 +1,4 @@
-# GDSR — Geometry Dash Song Ratings
+# SpotiDash — Geometry Dash Song Ratings
 
 A website for rating Geometry Dash song replacements (mashups, covers, remixes and originals), organised by level and song ID. Backed by Supabase (Lovable Cloud).
 
@@ -10,7 +10,7 @@ A website for rating Geometry Dash song replacements (mashups, covers, remixes a
 - **Accounts**: sign up, sign in, password reset, profile, my votes, my requests.
 - **Requests**: users submit levels and songs (with audio upload). Admins approve or reject them with a note.
 - **Music player**: persistent bottom player with queue, shuffle, repeat, seek, volume and media keys.
-- **Playlists**: saved to your account (or to this browser when signed out). Reorder, make public, export as `.gdsr.json` (a list of song IDs), and import from a file or a pasted list of IDs.
+- **Playlists**: saved to your account (or to this browser when signed out). Reorder, make public, export as `.spotidash.json` (a list of song IDs), and import from a file or a pasted list of IDs.
 - **Admin panel**: overview and data health, request review, full add/edit/delete for levels, songs, song IDs, votes, favourite parts and playlists, CSV import and export, user roles and activity, and an audio file manager.
 
 ## Scoring
