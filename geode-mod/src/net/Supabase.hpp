@@ -7,7 +7,7 @@
 #include <matjson.hpp>
 #include <filesystem>
 
-namespace gdsr {
+namespace spotidash {
     struct Session {
         std::string accessToken;
         std::string refreshToken;
