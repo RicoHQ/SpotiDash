@@ -9,7 +9,7 @@
 #include <functional>
 #include "../features/AfkAdmin.hpp"
 
-namespace gdsr {
+namespace spotidash {
     class AfkPopup : public geode::Popup {
     protected:
         bool m_running = false;
