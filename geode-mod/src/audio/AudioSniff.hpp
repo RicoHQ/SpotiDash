@@ -7,7 +7,7 @@
 #include <optional>
 #include <string>
 
-namespace gdsr {
+namespace spotidash {
     // Works out the audio format from the first bytes of a file.
     // Returns the extension (".mp3", ".ogg", ...) or nothing when it isn't audio.
     inline std::optional<std::string> audioExtFromBytes(unsigned char const* b, size_t n) {
