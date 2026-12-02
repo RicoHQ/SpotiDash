@@ -6,7 +6,7 @@
 #include <Geode/utils/async.hpp>
 #include <functional>
 
-namespace gdsr {
+namespace spotidash {
     // Admins: edit a song's name, author, song ID, length and type.
     class SongEditPopup : public geode::Popup {
     protected:
