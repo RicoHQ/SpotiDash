@@ -5,10 +5,10 @@
 #include <Geode/ui/ScrollLayer.hpp>
 #include <Geode/ui/LoadingSpinner.hpp>
 #include <Geode/utils/async.hpp>
-#include "../net/Gdsr.hpp"
+#include "../net/SpotiDash.hpp"
 #include "../features/Guess.hpp"
 
-namespace gdsr {
+namespace spotidash {
     class HubPopup : public geode::Popup {
     protected:
         enum class Tab { Songs, Requests, Guess };
